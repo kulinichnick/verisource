@@ -445,7 +445,7 @@ async function runRetentionWatchdogAndLedger(nowIso) {
       }
       const profiles = profRes.ok ? await profRes.json() : [];
 
-      const ownerEmail = (process.env.FOUNDER_OWNER_EMAIL ?? 'kulinichnick@gmail.com')
+      const ownerEmail = (process.env.FOUNDER_OWNER_EMAIL ?? 'verisourcedev@gmail.com')
         .trim()
         .toLowerCase();
 

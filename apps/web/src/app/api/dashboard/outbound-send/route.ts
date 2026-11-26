@@ -70,7 +70,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   const replyTo =
     typeof body.replyTo === 'string' && isValidEmailAddress(body.replyTo)
       ? body.replyTo.trim()
-      : 'kulinichnick@gmail.com';
+      : 'verisourcedev@gmail.com';
 
   if (!isValidEmailAddress(toEmail)) {
     return NextResponse.json(

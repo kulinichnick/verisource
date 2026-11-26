@@ -57,7 +57,7 @@ All `5` core secrets are verified under **Repository secrets** and proven green 
 
 1. `[x]` `NEXT_PUBLIC_SUPABASE_URL` — Live Supabase URL
 2. `[x]` `SUPABASE_SERVICE_ROLE_KEY` — Authorizes `/api/dashboard/outbound-send`, `/api/indexnow`, and organic signup queries
-3. `[x]` `OUTBOUND_REPLY_TO_EMAIL` — Founder email receiving the 6-hour Community Citation Digest (`kulinichnick@gmail.com`)
+3. `[x]` `OUTBOUND_REPLY_TO_EMAIL` — Dedicated Verisource email receiving the 6-hour Community Citation Digest (`verisourcedev@gmail.com`)
 4. `[x]` `GEMINI_API_KEY` — Live multi-engine audit support for daily activation
 5. `[x]` `STRIPE_SECRET_KEY` — Automated Monday M&A P&L & SDE ledger reconciliation
 6. `[ ]` `GSC_SERVICE_ACCOUNT_JSON` *(Optional upgrade for live Search Console striking-distance queries)* — Read-only Google Cloud Service Account JSON granted access on `sc-domain:verisource.dev`

@@ -306,8 +306,9 @@ export function extractCookieValue(
 }
 
 const DEFAULT_FOUNDER_OWNER_EMAILS = [
-  'nick@mosaicroasters.com',
-  'info@aurearoasters.com',
+  'verisourcedev@gmail.com',
+  'support@verisource.dev',
+  'nick@verisource.dev',
 ];
 
 export function isFounderOwnerEmail(email?: string | null): boolean {

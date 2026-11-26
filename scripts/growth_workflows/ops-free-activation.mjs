@@ -56,7 +56,7 @@ const GENERIC_MAILBOX_HOSTS = new Set([
 const INTERNAL_SKIP_EMAILS = new Set([
   'demo@verisource.dev',
   'aurearoasters@gmail.com',
-  'kulinichnick@gmail.com',
+  'verisourcedev@gmail.com',
 ]);
 
 function isBotOrInternalEmail(rawEmail) {
@@ -162,7 +162,7 @@ async function sendViaRelay({ toEmail, subject, bodyText }) {
   const replyTo = (
     cleanEnvValue(process.env.OUTBOUND_REPLY_TO_EMAIL, [
       'OUTBOUND_REPLY_TO_EMAIL',
-    ]) || 'kulinichnick@gmail.com'
+    ]) || 'verisourcedev@gmail.com'
   ).trim();
   const rawAppUrl = cleanEnvValue(process.env.NEXT_PUBLIC_APP_URL, [
     'NEXT_PUBLIC_APP_URL',

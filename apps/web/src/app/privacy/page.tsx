@@ -41,10 +41,11 @@ export default function PrivacyPage(): React.ReactElement {
             color: 'var(--vs-ink-secondary)',
           }}
         >
-          Verisource (<code className="vs-mono">https://verisource.dev</code>)
-          collects only the account, billing, and domain-level telemetry
-          required to run B2B Generative Engine Optimization audits and meter
-          Paid <code className="vs-mono">/mcp</code> requests. We do not sell
+          Verisource (<code className="vs-mono">https://verisource.dev</code>),
+          operated by Anchor Dataworks, collects only the account, billing, and
+          domain-level telemetry required to run B2B Generative Engine
+          Optimization audits and meter Paid{' '}
+          <code className="vs-mono">/mcp</code> requests. We do not sell
           customer data or cross-site browsing logs.
         </p>
 

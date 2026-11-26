@@ -227,7 +227,7 @@ function buildPartnerDataPrNote(partner, stats) {
 async function sendViaRelay({ toEmail, subject, bodyText }) {
   const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim();
   const replyTo = (
-    process.env.OUTBOUND_REPLY_TO_EMAIL ?? 'kulinichnick@gmail.com'
+    process.env.OUTBOUND_REPLY_TO_EMAIL ?? 'verisourcedev@gmail.com'
   ).trim();
   const rawAppUrl = (process.env.NEXT_PUBLIC_APP_URL ?? '').trim();
   const appOrigin = (

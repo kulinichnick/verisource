@@ -654,7 +654,7 @@ async function main() {
 
   let emailStatus = 'SKIPPED (--send-email not set)';
   const founderEmail = (
-    process.env.OUTBOUND_REPLY_TO_EMAIL ?? 'kulinichnick@gmail.com'
+    process.env.OUTBOUND_REPLY_TO_EMAIL ?? 'verisourcedev@gmail.com'
   ).trim();
   const topForEmail = enriched.filter((x) => x.score >= 55).slice(0, 3);
 

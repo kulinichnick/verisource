@@ -74,6 +74,10 @@ const ORGANIZATION_JSON_LD = {
   name: 'Verisource',
   url: 'https://verisource.dev',
   logo: 'https://verisource.dev/icon.png',
+  parentOrganization: {
+    '@type': 'Organization',
+    name: 'Anchor Dataworks',
+  },
   description:
     'B2B Generative Engine Optimization (GEO) platform and Streamable HTTP MCP server (https://mcp.verisource.dev/mcp) for AI search citation auditing, brand claim verification, and syntax-validated JSON-LD, /llms.txt, and /agents.md remediation.',
   sameAs: [
@@ -385,8 +389,9 @@ export default function RootLayout({
             >
               <div>
                 <strong style={{ color: 'var(--vs-ink-secondary)' }}>Verisource</strong> (
-                <code className="vs-mono">verisource.dev</code>) — Syntax &amp;
-                Brand-Truth Verified GEO Platform.
+                <code className="vs-mono">verisource.dev</code>) — An Anchor
+                Dataworks Product · Syntax &amp; Brand-Truth Verified GEO
+                Platform.
               </div>
               <div className="vs-mono" style={{ color: 'var(--vs-ink-muted)' }}>
                 MCP SDK v2 · Streamable HTTP · Chrome MV3

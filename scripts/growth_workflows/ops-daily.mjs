@@ -562,7 +562,7 @@ async function dispatchFounderOutreachViaResend({
 }) {
   const apiKey = (process.env.RESEND_API_KEY ?? '').trim();
   const replyTo = (
-    process.env.OUTBOUND_REPLY_TO_EMAIL ?? 'kulinichnick@gmail.com'
+    process.env.OUTBOUND_REPLY_TO_EMAIL ?? 'verisourcedev@gmail.com'
   ).trim();
 
   if (apiKey && apiKey.startsWith('re_')) {

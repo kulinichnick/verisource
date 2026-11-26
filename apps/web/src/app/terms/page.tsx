@@ -45,7 +45,7 @@ export default function TermsPage(): React.ReactElement {
           <code className="vs-mono">https://verisource.dev</code>), the
           Streamable HTTP MCP server (
           <code className="vs-mono">https://mcp.verisource.dev/mcp</code>), and
-          the Verisource Chrome Extension.
+          the Verisource Chrome Extension, operated by Anchor Dataworks.
         </p>
 
         <section
