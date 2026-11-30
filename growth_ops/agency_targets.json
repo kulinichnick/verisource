@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-11-24T05:07:04.748Z",
+  "updatedAt": "2026-11-30T20:51:45.132Z",
   "batchSizeDefault": 2,
   "agencies": [
     {
@@ -1726,9 +1726,10 @@
       "publicContactChannel": "pratik@growfusely.com",
       "caseStudyClientDomain": "document360.com",
       "caseStudyClientName": "Document360",
+      "liveCaseStudyUrl": "https://growfusely.com/case-studies/",
       "status": "audited",
-      "auditedAt": "2026-11-24T05:07:04.748Z",
-      "auditSlug": "document360-com-bbis"
+      "auditedAt": "2026-11-30T20:51:45.132Z",
+      "auditSlug": "document360-com-zh93"
     },
     {
       "agencyName": "Ten Speed",
@@ -1740,9 +1741,10 @@
       "publicContactChannel": "nate@tenspeed.io",
       "caseStudyClientDomain": "workvivo.com",
       "caseStudyClientName": "Workvivo",
+      "liveCaseStudyUrl": "https://www.tenspeed.io/case-studies",
       "status": "audited",
-      "auditedAt": "2026-11-24T05:07:04.748Z",
-      "auditSlug": "workvivo-com-1q85"
+      "auditedAt": "2026-11-30T20:51:45.132Z",
+      "auditSlug": "workvivo-com-6r2h"
     },
     {
       "agencyName": "Skale",
@@ -1754,19 +1756,40 @@
       "publicContactChannel": "jake@skale.so",
       "caseStudyClientDomain": "slite.com",
       "caseStudyClientName": "Slite",
-      "status": "queued"
+      "liveCaseStudyUrl": "https://skale.so/",
+      "status": "audited",
+      "auditedAt": "2026-11-30T20:51:45.132Z",
+      "auditSlug": "slite-com-ybgl"
     },
     {
-      "agencyName": "Statement",
+      "agencyName": "Statement (IDHL)",
       "agencyDomain": "statementagency.com",
-      "specialty": "Shopify Plus eCommerce & CRO Retainer Agency",
+      "specialty": "Shopify Plus eCommerce & SEO Retainer Agency",
       "contactName": "Dan Conboy",
       "contactRole": "Founder & Managing Director",
       "linkedinSearchUrl": "https://www.linkedin.com/search/results/people/?keywords=Dan%20Conboy%20Statement%20Shopify",
       "publicContactChannel": "dan@statementagency.com",
-      "caseStudyClientDomain": "micro-scooters.co.uk",
-      "caseStudyClientName": "Micro Scooters UK",
-      "status": "queued"
+      "caseStudyClientDomain": "radley.co.uk",
+      "caseStudyClientName": "Radley London",
+      "liveCaseStudyUrl": "https://www.statementagency.com/work/radley",
+      "status": "audited",
+      "auditedAt": "2026-11-30T20:51:45.132Z",
+      "auditSlug": "radley-co-uk-k73f"
+    },
+    {
+      "agencyName": "Victorious",
+      "agencyDomain": "victorious.com",
+      "specialty": "Enterprise & Mid-Market SEO Retainer Agency",
+      "contactName": "Michael Transon",
+      "contactRole": "CEO",
+      "linkedinSearchUrl": "https://www.linkedin.com/search/results/people/?keywords=Michael%20Transon%20Victorious",
+      "publicContactChannel": "michael@victorious.com",
+      "caseStudyClientDomain": "unionbay.com",
+      "caseStudyClientName": "UNIONBAY",
+      "liveCaseStudyUrl": "https://victorious.com/case-studies/unionbay/",
+      "status": "audited",
+      "auditedAt": "2026-11-30T20:51:45.132Z",
+      "auditSlug": "unionbay-com-j6gj"
     }
   ]
 }

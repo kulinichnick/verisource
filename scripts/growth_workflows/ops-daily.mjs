@@ -725,7 +725,9 @@ async function main() {
             ? 'boilerplate'
             : 'missing';
       const linkedinDm = enforceQualityGate95(
-        `Hi ${firstName} — checked ${summary.hostname} (${pillars}/3 JSON-LD, /agents.md ${agentsLabel}). White-label brief: ${primaryShareUrl}`
+        summary.isShopify
+          ? `Hi ${firstName} — checked ${summary.hostname} (${pillars}/3 JSON-LD pillars, ${summary.visibilityScore}/100 Shopify AI readiness). White-label brief: ${primaryShareUrl}`
+          : `Hi ${firstName} — checked ${summary.hostname} (${pillars}/3 commercial JSON-LD pillars, ${summary.visibilityScore}/100 AI visibility). White-label brief: ${primaryShareUrl}`
       ).content;
 
       if (!dryRun) {
