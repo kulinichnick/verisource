@@ -157,8 +157,12 @@ export default async function PublicDomainReportPage({
             acceptedAnswer: {
               '@type': 'Answer',
               text: botsAllowed
-                ? `Yes. Live HTTP inspection confirms ${scorecard.domain} allows GPTBot, OAI-SearchBot, PerplexityBot, and ClaudeBot with zero HTTP 403 WAF blocks.`
-                : `No. Live HTTP inspection detected an AI bot disallow rule or HTTP 403 edge firewall block on ${scorecard.domain}, restricting direct answer-engine citation.`,
+                ? `Yes. Live HTTP inspection confirms ${scorecard.domain} allows GPTBot, OAI-SearchBot, PerplexityBot, and ClaudeBot with zero HTTP 403 WAF challenges.`
+                : scorecard.robotsAiBotStatus.waf_blocked &&
+                    scorecard.robotsAiBotStatus['OAI-SearchBot'] &&
+                    scorecard.robotsAiBotStatus.ClaudeBot
+                  ? `Partially restricted. ${scorecard.domain} permits AI crawlers in robots.txt, while its CDN edge returned HTTP 403 to unverified cloud-IP bot User-Agents—teams should confirm Verified AI Bots (OpenAI and Perplexity IP ranges) are allowlisted in their WAF.`
+                  : `No. Live HTTP inspection detected an explicit robots.txt disallow rule or HTTP 403 edge firewall block on ${scorecard.domain}, restricting direct answer-engine retrieval.`,
             },
           },
           {

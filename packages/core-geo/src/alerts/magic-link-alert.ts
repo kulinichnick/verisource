@@ -16,6 +16,7 @@ function escapeHtml(raw: string): string {
 export interface BuildMagicLinkSignInAlertInput {
   recipientEmail: string;
   actionLink: string;
+  otpCode?: string;
   appOrigin?: string;
 }
 
@@ -49,12 +50,19 @@ export function buildMagicLinkSignInAlert(
     /\/+$/,
     ''
   );
-  const subject = 'Your 1-Click Verisource Console Sign-In Link';
+  const cleanOtp = (input.otpCode ?? '').trim().replace(/\s+/g, '');
+  const hasOtp = /^[0-9]{6,8}$/.test(cleanOtp);
+  const subject = hasOtp
+    ? `${cleanOtp} is your Verisource Console sign-in code`
+    : 'Your 1-Click Verisource Console Sign-In Link';
 
   const rawTextLines = [
     `# Sign In to Your Verisource Console`,
     '',
-    `Click once below to open your workspace. This single-use sign-in link was requested for ${input.recipientEmail} on ${origin}.`,
+    hasOtp
+      ? `Enter verification code ${cleanOtp} in your open browser tab, or click once below to open your workspace for ${input.recipientEmail} on ${origin}.`
+      : `Click once below to open your workspace. This single-use sign-in link was requested for ${input.recipientEmail} on ${origin}.`,
+    ...(hasOtp ? ['', `6-Digit Verification Code: ${cleanOtp}`] : []),
     '',
     `Sign In Now: ${input.actionLink}`,
     '',
@@ -63,13 +71,25 @@ export function buildMagicLinkSignInAlert(
     `- Step 02: 1-Click AI Fix Prompt (JSON-LD, /llms.txt, /agents.md) and Comparison Page Studio.`,
     `- Step 03: Categorized competitor source gaps, white-label client briefs, and Streamable HTTP /mcp keys.`,
     '',
-    `If you did not request this sign-in link, ignore this message and your account remains untouched.`,
+    `If you did not request this sign-in email, ignore this message and your account remains untouched.`,
   ];
 
   const quality = enforceQualityGate95(rawTextLines.join('\n'), 'agents_md');
   const safeEmail = escapeHtml(input.recipientEmail);
   const safeLink = escapeHtml(input.actionLink);
   const safeOrigin = escapeHtml(origin);
+  const safeOtp = escapeHtml(cleanOtp);
+
+  const otpHtmlBlock = hasOtp
+    ? `<div style="margin:0 0 20px 0;padding:14px 16px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;text-align:center;">
+          <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:700;letter-spacing:0.08em;color:#475569;margin-bottom:6px;">
+            ENTER 6-DIGIT SIGN-IN CODE IN YOUR OPEN TAB
+          </div>
+          <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:28px;font-weight:800;letter-spacing:0.22em;color:#0F172A;">
+            ${safeOtp}
+          </div>
+        </div>`
+    : '';
 
   const html = `<!doctype html>
 <html lang="en">
@@ -78,16 +98,17 @@ export function buildMagicLinkSignInAlert(
       <div style="padding:15px 22px;border-bottom:1px solid #262E3D;background:#131720;">
         <span style="display:inline-block;width:14px;height:14px;background:#E5A93C;border-radius:3px;vertical-align:middle;margin-right:8px;text-align:center;line-height:14px;color:#161004;font-size:9px;font-weight:900;">&#9671;</span>
         <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;font-weight:700;letter-spacing:0.05em;color:#EEF1F6;vertical-align:middle;">
-          VERISOURCE &middot; 1-CLICK CONSOLE SIGN-IN
+          VERISOURCE &middot; CONSOLE SIGN-IN
         </span>
       </div>
       <div style="padding:24px;">
         <h1 style="margin:0 0 10px 0;font-size:20px;line-height:1.25;color:#0F172A;">
           Open your Verisource Console workspace
         </h1>
-        <p style="margin:0 0 20px 0;font-size:14px;line-height:1.6;color:#334155;">
-          Click the button below to sign in as <strong>${safeEmail}</strong> on ${safeOrigin}. This single-use link expires automatically after use.
+        <p style="margin:0 0 18px 0;font-size:14px;line-height:1.6;color:#334155;">
+          ${hasOtp ? `Paste the 6-digit code below into your open browser tab, or click the button to sign in as <strong>${safeEmail}</strong> on ${safeOrigin}.` : `Click the button below to sign in as <strong>${safeEmail}</strong> on ${safeOrigin}. This single-use link expires automatically after use.`}
         </p>
+        ${otpHtmlBlock}
         <div style="margin:0 0 22px 0;">
           <a href="${safeLink}" style="display:inline-block;padding:12px 20px;background:#E5A93C;color:#161004;text-decoration:none;font-size:14px;font-weight:700;border-radius:6px;">
             Sign In to Console &rarr;

@@ -1,15 +1,34 @@
 'use client';
 
 import Link from 'next/link';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { StatusBadge } from '@verisource/ui';
 
 type AuthMethod = 'magic_link' | 'password';
 
+function sanitizeRelativeNextHref(candidate: string | null): string | null {
+  if (!candidate) return null;
+  const trimmed = candidate.trim();
+  if (
+    (!trimmed.startsWith('/dashboard') &&
+      !trimmed.startsWith('/api/oauth/session-handoff')) ||
+    trimmed.startsWith('//') ||
+    trimmed.includes('\\') ||
+    trimmed.includes('://') ||
+    /[\r\n]/.test(trimmed)
+  ) {
+    return null;
+  }
+  return trimmed;
+}
+
 function buildNextDashboardHref(): string {
   if (typeof window === 'undefined') return '/dashboard';
   const urlParams = new URLSearchParams(window.location.search);
+  const explicitNext = sanitizeRelativeNextHref(urlParams.get('next'));
+  if (explicitNext) return explicitNext;
+
   const nextParams = new URLSearchParams();
   for (const key of [
     'domain',
@@ -30,13 +49,120 @@ export default function LoginPage(): React.ReactElement {
   const [authMethod, setAuthMethod] = useState<AuthMethod>('magic_link');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [pendingTokenHash, setPendingTokenHash] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [verifyingCode, setVerifyingCode] = useState(false);
+  const autoVerifiedHashRef = useRef(false);
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const hasLiveAuth = Boolean(supabaseUrl && supabaseAnonKey);
+
+  async function completeTokenHashSignIn(tokenHash: string) {
+    if (!supabaseUrl || !supabaseAnonKey) return;
+    setVerifyingCode(true);
+    setError(null);
+    try {
+      const supabase = createClient(supabaseUrl, supabaseAnonKey);
+      const { data, error: verifyErr } = await supabase.auth.verifyOtp({
+        token_hash: tokenHash,
+        type: 'magiclink',
+      });
+      if (verifyErr || !data.session) {
+        setError(
+          verifyErr?.message ??
+            'This sign-in link has expired or was already used. Request a fresh 6-digit code below.'
+        );
+        setPendingTokenHash(null);
+        return;
+      }
+      document.cookie = `vs_access_token=${encodeURIComponent(
+        data.session.access_token
+      )}; Path=/; Max-Age=604800; SameSite=Lax`;
+      window.location.href = buildNextDashboardHref();
+    } catch {
+      setError('Unable to verify sign-in link. Enter your 6-digit code or request a new one.');
+    } finally {
+      setVerifyingCode(false);
+    }
+  }
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !hasLiveAuth) return;
+    const params = new URLSearchParams(window.location.search);
+    const emailParam = params.get('email')?.trim() ?? '';
+    if (emailParam && !email) {
+      setEmail(emailParam);
+    }
+    const tokenHash = params.get('token_hash')?.trim() ?? '';
+    if (!tokenHash || autoVerifiedHashRef.current) return;
+    setPendingTokenHash(tokenHash);
+
+    // Avoid auto-consuming single-use tokens during headless bot link scans or browser prerendering
+    const isPrerender =
+      (document as Document & { prerendering?: boolean }).prerendering === true;
+    if (navigator.webdriver || isPrerender) {
+      return;
+    }
+    autoVerifiedHashRef.current = true;
+    void completeTokenHashSignIn(tokenHash);
+  }, [hasLiveAuth]);
+
+  const handleVerifyOtpCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanedOtp = otpCode.trim().replace(/\s+/g, '');
+    if (!/^[0-9]{6,8}$/.test(cleanedOtp)) {
+      setError('Enter the 6-digit verification code from your email.');
+      return;
+    }
+    if (!hasLiveAuth || !supabaseUrl || !supabaseAnonKey) {
+      document.cookie = 'vs_mock_session=owner; Path=/; SameSite=Lax';
+      window.location.href = buildNextDashboardHref();
+      return;
+    }
+
+    setVerifyingCode(true);
+    setError(null);
+    try {
+      const supabase = createClient(supabaseUrl, supabaseAnonKey);
+      const cleanEmail = email.trim().toLowerCase();
+      let session = (
+        await supabase.auth.verifyOtp({
+          email: cleanEmail,
+          token: cleanedOtp,
+          type: 'email',
+        })
+      ).data.session;
+
+      if (!session) {
+        const fallback = await supabase.auth.verifyOtp({
+          email: cleanEmail,
+          token: cleanedOtp,
+          type: 'magiclink',
+        });
+        if (fallback.error || !fallback.data.session) {
+          setError(
+            fallback.error?.message ??
+              'Invalid or expired 6-digit code. Check your email or request a new code.'
+          );
+          return;
+        }
+        session = fallback.data.session;
+      }
+
+      document.cookie = `vs_access_token=${encodeURIComponent(
+        session.access_token
+      )}; Path=/; Max-Age=604800; SameSite=Lax`;
+      window.location.href = buildNextDashboardHref();
+    } catch {
+      setError('Unable to verify code right now. Please try again.');
+    } finally {
+      setVerifyingCode(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -199,20 +325,149 @@ export default function LoginPage(): React.ReactElement {
           </div>
         ) : null}
 
-        {sent ? (
+        {pendingTokenHash && !sent ? (
           <div
             style={{
-              padding: '14px 16px',
-              background: 'var(--vs-pass-bg)',
-              border: '1px solid var(--vs-pass-border)',
-              color: 'var(--vs-pass-fg)',
+              padding: '16px',
+              background: 'var(--vs-surface-subtle)',
+              border: '1px solid var(--vs-border)',
               borderRadius: '6px',
-              fontSize: '13px',
-              lineHeight: 1.5,
+              marginBottom: '16px',
             }}
           >
-            Sent a one-click sign-in link to <strong>{email}</strong>. Click the
-            link in your inbox to enter your Console workspace.
+            <p
+              style={{
+                margin: '0 0 12px 0',
+                fontSize: '13.5px',
+                lineHeight: 1.5,
+                color: 'var(--vs-ink)',
+              }}
+            >
+              {verifyingCode
+                ? 'Completing your secure sign-in...'
+                : 'Click once below to finish signing into your Console workspace.'}
+            </p>
+            {error ? (
+              <div
+                style={{
+                  color: 'var(--vs-crit-fg)',
+                  fontSize: '12.5px',
+                  marginBottom: '12px',
+                  padding: '8px 10px',
+                  background: 'var(--vs-crit-bg)',
+                  border: '1px solid var(--vs-crit-border)',
+                  borderRadius: '5px',
+                }}
+              >
+                {error}
+              </div>
+            ) : null}
+            <button
+              type="button"
+              disabled={verifyingCode}
+              className="vs-btn"
+              style={{ width: '100%' }}
+              onClick={() => void completeTokenHashSignIn(pendingTokenHash)}
+            >
+              {verifyingCode ? 'Signing In...' : 'Complete 1-Click Sign-In →'}
+            </button>
+          </div>
+        ) : sent ? (
+          <div>
+            <div
+              style={{
+                padding: '14px 16px',
+                background: 'var(--vs-pass-bg)',
+                border: '1px solid var(--vs-pass-border)',
+                color: 'var(--vs-pass-fg)',
+                borderRadius: '6px',
+                fontSize: '13px',
+                lineHeight: 1.5,
+                marginBottom: '14px',
+              }}
+            >
+              Sent a 6-digit sign-in code and link to <strong>{email}</strong>.
+              Enter the code below to stay in this tab, or click the link in
+              your inbox.
+            </div>
+
+            <form onSubmit={handleVerifyOtpCode}>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  marginBottom: '6px',
+                }}
+              >
+                6-Digit Verification Code
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={8}
+                required
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value)}
+                placeholder="123456"
+                className="vs-input vs-mono"
+                style={{
+                  marginBottom: '12px',
+                  letterSpacing: '0.18em',
+                  fontSize: '16px',
+                  textAlign: 'center',
+                }}
+              />
+
+              {error ? (
+                <div
+                  style={{
+                    color: 'var(--vs-crit-fg)',
+                    fontSize: '12.5px',
+                    marginBottom: '12px',
+                    padding: '8px 10px',
+                    background: 'var(--vs-crit-bg)',
+                    border: '1px solid var(--vs-crit-border)',
+                    borderRadius: '5px',
+                  }}
+                >
+                  {error}
+                </div>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={verifyingCode}
+                className="vs-btn"
+                style={{ width: '100%', marginBottom: '10px' }}
+              >
+                {verifyingCode
+                  ? 'Verifying Code...'
+                  : 'Verify 6-Digit Code & Enter →'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSent(false);
+                  setOtpCode('');
+                  setError(null);
+                }}
+                style={{
+                  width: '100%',
+                  background: 'transparent',
+                  border: 'none',
+                  padding: '6px 0',
+                  fontSize: '12.5px',
+                  color: 'var(--vs-ink-secondary)',
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                }}
+              >
+                Use a different email or resend code
+              </button>
+            </form>
           </div>
         ) : (
           <form onSubmit={handleSubmit}>

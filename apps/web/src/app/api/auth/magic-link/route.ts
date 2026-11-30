@@ -89,7 +89,8 @@ function validateSafeNextPath(rawNext: unknown): string | null {
   }
   const trimmed = rawNext.trim();
   if (
-    !trimmed.startsWith('/dashboard') ||
+    (!trimmed.startsWith('/dashboard') &&
+      !trimmed.startsWith('/api/oauth/session-handoff')) ||
     trimmed.startsWith('//') ||
     trimmed.includes('\\') ||
     trimmed.includes('://') ||
@@ -220,6 +221,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       });
 
     const actionLink = linkData?.properties?.action_link;
+    const emailOtp = linkData?.properties?.email_otp ?? '';
+    const hashedToken = linkData?.properties?.hashed_token ?? '';
     if (linkErr || !actionLink) {
       return NextResponse.json(
         {
@@ -231,10 +234,22 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
 
+    // Route email clicks through /login?token_hash=... rather than raw GET /auth/v1/verify
+    // so corporate email security scanners (Mimecast/Proofpoint/Defender) cannot pre-consume
+    // single-use tokens via HTTP GET prefetching before the human opens the email.
+    const scannerSafeLink = hashedToken
+      ? `${publicOrigin}/login?token_hash=${encodeURIComponent(
+          hashedToken
+        )}&type=magiclink&email=${encodeURIComponent(
+          normalizedEmail
+        )}&next=${encodeURIComponent(safeNextPath)}`
+      : actionLink;
+
     try {
       const dispatched = await dispatchMagicLinkSignInEmail({
         recipientEmail: normalizedEmail,
-        actionLink,
+        actionLink: scannerSafeLink,
+        otpCode: emailOtp || undefined,
         appOrigin: publicOrigin,
         resendApiKey,
         fromEmail,

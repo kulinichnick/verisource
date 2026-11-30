@@ -137,6 +137,14 @@ export default function McpQuickstartGuidePage(): React.ReactElement {
                 <StatusBadge tone="pass">OFFICIAL MCP REGISTRY · DEV.VERISOURCE/MCP</StatusBadge>
                 <StatusBadge>1-CLICK CLAUDE &amp; CHATGPT OAUTH 2.1</StatusBadge>
                 <StatusBadge>HOSTED BRAND /MCP + CHROME WEBMCP</StatusBadge>
+                <a
+                  href="https://glama.ai/mcp/connectors/dev.verisource/mcp"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
+                >
+                  <StatusBadge tone="pass">VERIFIED ON GLAMA MCP DIRECTORY ↗</StatusBadge>
+                </a>
               </div>
 
               <h1

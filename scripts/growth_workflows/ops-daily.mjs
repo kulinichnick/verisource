@@ -87,23 +87,24 @@ function describeTopTechnicalGap(summary) {
   }
 
   const pillars = countJsonLdPillars(summary);
-  if (summary.llmsTxtStatus === 'missing' && summary.agentsMdStatus === 'missing') {
-    return `Missing /llms.txt + /agents.md (${pillars}/3 JSON-LD pillars live)`;
-  }
-  if (summary.agentsMdStatus === 'missing') {
-    return `Missing /agents.md verification rulebook (${pillars}/3 JSON-LD pillars live)`;
-  }
-  if (summary.agentsMdStatus === 'default_boilerplate') {
-    return `Generic boilerplate /agents.md (${pillars}/3 JSON-LD pillars live)`;
+  if (summary.crawlerReadability?.status === 'csr_js_trap') {
+    const words = summary.crawlerReadability?.visibleWordCount ?? 0;
+    return `Client-side JS trap (${words} non-JS words visible to GPTBot & PerplexityBot; ${pillars}/3 JSON-LD pillars)`;
   }
   if (pillars < 3) {
     const missing = [];
     if (!summary.jsonLdReadiness?.hasEntityIdentity) missing.push('Entity');
     if (!summary.jsonLdReadiness?.hasFaqPage) missing.push('FAQPage');
     if (!summary.jsonLdReadiness?.hasOfferOrPricing) missing.push('Offer');
-    return `Missing ${missing.join(' + ')} JSON-LD schema (${pillars}/3 pillars)`;
+    return `Missing ${missing.join(' + ')} JSON-LD schema (${pillars}/3 commercial pillars live)`;
   }
-  return `Baseline ${summary.visibilityScore}/100 readiness; unmonitored vs.-competitor prompts`;
+  if (summary.isShopify && summary.agentsMdStatus === 'default_boilerplate') {
+    return `Shopify storefront serves stock boilerplate /agents.md without verified shipping or return policies`;
+  }
+  if (summary.llmsTxtStatus === 'missing') {
+    return `3/3 JSON-LD pillars live; missing /llms.txt summary & vs.-competitor comparison pages`;
+  }
+  return `Baseline ${summary.visibilityScore}/100 readiness; unmonitored vs.-competitor citation share`;
 }
 
 function buildScorecardHeadline(brandName, domain, summary) {
@@ -148,9 +149,9 @@ function buildThreeSentenceAgencyNote({
     ? `I staged a deal-ready client brief (${auditBriefUrl}) plus a live white-label sandbox (${sandboxUrl})`
     : `I loaded ${clientDomain} into a white-label client preview (${sandboxUrl})`;
   const draft = [
-    `Spotted ${clientDomain} in ${agencyName}'s public client work and ran a live HTTP & AI search check: ${topGap}.`,
-    `${briefClause} so your team can test your own agency logo and booking link on the 1-click JSON-LD, /llms.txt, /agents.md, and Hosted Brand /mcp + Chrome WebMCP server bundle.`,
-    `Zero call needed — feel free to use the audit in your next client review or spin up 15 client domains under ${agencyName}'s brand.`,
+    `Spotted ${clientDomain} in ${agencyName}'s public client work and ran a live AI search & HTTP readiness check: ${topGap}.`,
+    `${briefClause} so your team can test your own agency logo and booking link on rival Share-of-Voice tracking, vs.-competitor comparison page prompts, and 1-click JSON-LD + SSR fixes.`,
+    `Zero call needed — feel free to use the scorecard in your next client review or spin up 15 client domains under ${agencyName}'s brand.`,
   ].join(' ');
   return enforceQualityGate95(draft);
 }

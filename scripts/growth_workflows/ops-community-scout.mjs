@@ -187,8 +187,28 @@ function stripHtml(raw) {
     .trim();
 }
 
+const CODING_REPO_DOTFILE_NOISE =
+  /\b(claude\.md|claude\s*code|openai\s*codex|codex\s*cli|\.cursorrules|cursor\s*rules|copilot-instructions|windsurfrules|aider|in\s+\d+\s+in\s+\d+\s+repos|drop\s+agents\.md)\b/i;
+
+const WEB_AI_SEARCH_ANCHOR =
+  /\b(gptbot|oai-searchbot|perplexitybot|claudebot|seo|techseo|json-?ld|faqpage|ai\s*search|ai\s*overviews|shopify|storefront|ucp)\b/i;
+
 function scoreThreadIntent(item) {
   const combined = `${item.title} ${item.excerpt}`;
+
+  // Exclude coding-agent repository dotfile threads (CLAUDE.md / repo AGENTS.md) that have nothing to do with web AI search
+  if (
+    CODING_REPO_DOTFILE_NOISE.test(combined) &&
+    !WEB_AI_SEARCH_ANCHOR.test(combined)
+  ) {
+    return {
+      score: 0,
+      primaryTopic: 'coding_repo_noise',
+      matchedLabels: [],
+      ageDays: 0,
+    };
+  }
+
   let score = 0;
   const matchedLabels = [];
   let primaryTopic = 'ai_citation_visibility';
@@ -247,11 +267,11 @@ function extractAuditableDomainFromText(text) {
 async function fetchHnSignals() {
   const cutoffUnix = Math.floor((Date.now() - MAX_AGE_DAYS * 86400 * 1000) / 1000);
   const queries = [
-    'llms.txt',
-    'agents.md',
     'GPTBot',
-    '"AI search" visibility',
     'PerplexityBot',
+    '"AI search" visibility',
+    'llms.txt SEO',
+    '"AI Overviews" citations',
     'Shopify MCP',
   ];
   const results = [];
@@ -450,10 +470,10 @@ function buildDisclosedTechnicalReply(item, liveScan) {
     coreEvidence = `Ran a quick read-only HTTP check on ${liveScan.hostname} (${liveScan.visibilityScore}/100): ${botNote}, /llms.txt is ${liveScan.llmsTxtStatus}, /agents.md is ${liveScan.agentsMdStatus}, and ${pillars}/3 JSON-LD pillars (Entity, FAQPage, Offer) are live. Closing those missing machine-readable files first usually resolves citation misses faster than publishing extra blog posts.`;
   } else if (item.primaryTopic === 'ai_crawler_waf') {
     coreEvidence =
-      'Check edge WAF rules separately from /robots.txt. Across 500 live commercial domains we probed over HTTPS, 10.6% returned HTTP 403 to GPTBot or PerplexityBot at Cloudflare/CDN edge rules even when /robots.txt allowed them. Test with explicit GPTBot/1.2 and PerplexityBot/1.0 User-Agent headers from a neutral IP.';
+      'Check CDN Bot Fight Mode and Verified Bot rules separately from /robots.txt. Across 530 live commercial domains we probed over HTTPS, over 10% returned HTTP 403 challenges to unverified cloud-IP bot User-Agents even when /robots.txt allowed GPTBot and PerplexityBot—make sure OpenAI and Perplexity published IP ranges are explicitly allowlisted in your WAF.';
   } else if (item.primaryTopic === 'llms_agents_protocol') {
     coreEvidence =
-      'Serve /llms.txt as plain text (text/plain; charset=utf-8) and /agents.md as Markdown with verified pricing, exclusions, and canonical docs links. In our 500-domain HTTP benchmark, 65.6% published /llms.txt, but only 10.0% served a custom /agents.md—and many Next.js/SPA setups accidentally return HTTP 200 HTML soft-404s unless routed explicitly.';
+      'Google ignores /llms.txt and answer engines weight server-rendered HTML plus Organization, FAQPage, and Offer JSON-LD far above static Markdown files. If you still publish /llms.txt for developer tools, serve it as text/plain (many SPA setups accidentally return HTTP 200 HTML soft-404s) after locking in non-JS copy and 3-pillar JSON-LD.';
   } else if (item.primaryTopic === 'shopify_ai_commerce') {
     coreEvidence =
       'Shopify OS 2.0 stores already expose /api/ucp/mcp out of the box, but nearly all still serve Shopify stock boilerplate at /agents.md without real free-shipping thresholds or return windows. Adding a verified /pages/ai-facts feed linked via <link rel="alternate" type="text/markdown"> plus Offer + FAQPage JSON-LD closes that gap in one afternoon (and avoids the -28.7 pt headless Next.js penalty we measured across 500 stores).';

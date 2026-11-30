@@ -233,7 +233,7 @@ function maskUrlForTeaser(url: string): string {
 }
 
 const INTERSTITIAL_OR_ERROR_TITLE =
-  /^(?:just a moment|attention required|access denied|forbidden|403\b|404\b|500\b|502\b|503\b|page not found|security check|ddos-guard|cloudflare|verify you are|one moment, please|home$)/i;
+  /^(?:just a moment|attention required|access denied|forbidden|error\b|403\b|404\b|429\b|500\b|502\b|503\b|page not found|security check|vercel security checkpoint|bot verification|human verification|pardon our interruption|request blocked|please wait|redirecting|ddos-guard|cloudflare|verify you are|one moment, please|home$)|security checkpoint|access to this page has been denied/i;
 
 const BRAND_JSONLD_TYPES = new Set([
   'organization',
@@ -372,23 +372,33 @@ export function buildAgencyPitchPayload(params: {
 }): PitchSummaryPayload {
   const topGaps: string[] = [];
 
+  if (params.crawlerReadability?.status === 'csr_js_trap') {
+    topGaps.push(
+      `Client-side JavaScript rendering leaves only ${params.crawlerReadability.visibleWordCount} non-JS words visible to AI search crawlers.`
+    );
+  }
+  if (params.jsonLdCount === 0) {
+    topGaps.push('Homepage lacks structured JSON-LD Organization, FAQPage, and Offer entity graphs.');
+  } else if (params.jsonLdCount < 2) {
+    topGaps.push('Homepage outputs partial JSON-LD without commercial FAQPage or Offer pricing graphs.');
+  }
   if (params.robotsAiBotStatus.waf_blocked || !params.robotsAiBotStatus.PerplexityBot) {
     topGaps.push(
-      'AI retrieval crawlers (PerplexityBot / GPTBot) encounter edge WAF blocks or robots.txt restrictions.'
+      'AI retrieval crawlers (PerplexityBot / GPTBot) encounter edge WAF challenges or robots.txt restrictions.'
     );
+  }
+  if (params.isShopify && params.agentsMdStatus === 'default_boilerplate') {
+    topGaps.push(
+      'Storefront serves generic Shopify boilerplate /agents.md without verified brand pricing or shipping exclusions.'
+    );
+  } else if (params.isShopify && params.agentsMdStatus === 'missing') {
+    topGaps.push('Missing Shopify /agents.md agent interaction and hallucination guardrail file.');
   }
   if (params.llmsTxtStatus === 'missing') {
     topGaps.push('Missing /llms.txt machine-readable entity and pricing summary.');
   }
-  if (params.agentsMdStatus === 'missing') {
-    topGaps.push('Missing /agents.md agent interaction and hallucination guardrail file.');
-  } else if (params.agentsMdStatus === 'default_boilerplate') {
-    topGaps.push(
-      'Storefront serves generic Shopify boilerplate /agents.md without verified brand pricing or shipping exclusions.'
-    );
-  }
-  if (params.jsonLdCount === 0) {
-    topGaps.push('Homepage lacks structured JSON-LD Organization and FAQPage entity graphs.');
+  if (!params.isShopify && params.agentsMdStatus === 'missing' && topGaps.length < 2) {
+    topGaps.push('Third-party comparison threads outrank direct domain pages across commercial AI fanout queries.');
   }
   if (topGaps.length === 0) {
     topGaps.push(

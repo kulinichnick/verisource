@@ -1092,7 +1092,7 @@
     },
     {
       "domain": "drinkag1.com",
-      "brandName": "Vercel Security Checkpoint",
+      "brandName": "AG1",
       "vertical": "shopify_dtc",
       "detectedPlatform": "nextjs_custom",
       "detectedPlatformLabel": "Custom Code / Next.js",
@@ -2340,7 +2340,7 @@
     },
     {
       "domain": "bombas.com",
-      "brandName": "Vercel Security Checkpoint",
+      "brandName": "Bombas",
       "vertical": "shopify_dtc",
       "detectedPlatform": "nextjs_custom",
       "detectedPlatformLabel": "Custom Code / Next.js",
@@ -3972,7 +3972,7 @@
     },
     {
       "domain": "outer.com",
-      "brandName": "outer.com",
+      "brandName": "Outer",
       "vertical": "shopify_dtc",
       "detectedPlatform": "nextjs_custom",
       "detectedPlatformLabel": "Custom Code / Next.js",
@@ -3997,7 +3997,7 @@
       "hasEntitySchema": false,
       "hasFaqSchema": false,
       "hasOfferSchema": false,
-      "headlineSummary": "outer.com allows GPTBot and PerplexityBot (HTTP 200) with 29 server-rendered words on outer.com. Live protocol inspection flagged /llms.txt, /agents.md, 3-pillar JSON-LD (0/3 active) as pending before answer engines can verify pricing and FAQ facts directly.",
+      "headlineSummary": "Outer allows GPTBot and PerplexityBot (HTTP 200) with 29 server-rendered words on Outer. Live protocol inspection flagged /llms.txt, /agents.md, 3-pillar JSON-LD (0/3 active) as pending before answer engines can verify pricing and FAQ facts directly.",
       "topGapSummary": "Missing /llms.txt + /agents.md (0/3 JSON-LD pillars live)",
       "qualityScore": 10,
       "publishedAt": "2026-11-19T04:20:33.894Z"
@@ -6788,7 +6788,7 @@
     },
     {
       "domain": "aurate.com",
-      "brandName": "AURATE.COM",
+      "brandName": "AUrate",
       "vertical": "shopify_dtc",
       "detectedPlatform": "nextjs_custom",
       "detectedPlatformLabel": "Custom Code / Next.js",
@@ -7332,7 +7332,7 @@
     },
     {
       "domain": "mackage.com",
-      "brandName": "MACKAGE® US OFFICIAL",
+      "brandName": "Mackage",
       "vertical": "shopify_dtc",
       "detectedPlatform": "shopify",
       "detectedPlatformLabel": "Shopify",
@@ -7357,7 +7357,7 @@
       "hasEntitySchema": true,
       "hasFaqSchema": false,
       "hasOfferSchema": false,
-      "headlineSummary": "MACKAGE® US OFFICIAL allows GPTBot and PerplexityBot (HTTP 200) with 664 server-rendered words on mackage.com. Live protocol inspection flagged /agents.md, 3-pillar JSON-LD (1/3 active) as pending before answer engines can verify pricing and FAQ facts directly.",
+      "headlineSummary": "Mackage allows GPTBot and PerplexityBot (HTTP 200) with 664 server-rendered words on mackage.com. Live protocol inspection flagged /agents.md, 3-pillar JSON-LD (1/3 active) as pending before answer engines can verify pricing and FAQ facts directly.",
       "topGapSummary": "Generic boilerplate /agents.md (1/3 JSON-LD pillars live)",
       "qualityScore": 10,
       "publishedAt": "2026-11-19T07:12:02.974Z"
@@ -7620,7 +7620,7 @@
     },
     {
       "domain": "cettire.com",
-      "brandName": "cettire.com",
+      "brandName": "Cettire",
       "vertical": "shopify_dtc",
       "detectedPlatform": "nextjs_custom",
       "detectedPlatformLabel": "Custom Code / Next.js",
@@ -7645,7 +7645,7 @@
       "hasEntitySchema": false,
       "hasFaqSchema": false,
       "hasOfferSchema": false,
-      "headlineSummary": "cettire.com restricts GPTBot, OAI-SearchBot, or PerplexityBot via robots.txt or HTTP 403 edge WAF rules. Live protocol inspection flagged /llms.txt, /agents.md, 3-pillar JSON-LD (0/3 active) as pending before answer engines can verify pricing and FAQ facts directly.",
+      "headlineSummary": "Cettire restricts GPTBot, OAI-SearchBot, or PerplexityBot via robots.txt or HTTP 403 edge WAF rules. Live protocol inspection flagged /llms.txt, /agents.md, 3-pillar JSON-LD (0/3 active) as pending before answer engines can verify pricing and FAQ facts directly.",
       "topGapSummary": "AI search crawlers (GPTBot, PerplexityBot) restricted on root crawl",
       "qualityScore": 10,
       "publishedAt": "2026-11-19T07:21:11.687Z"
@@ -8804,7 +8804,7 @@
     },
     {
       "domain": "hoka.com",
-      "brandName": "hoka.com",
+      "brandName": "HOKA",
       "vertical": "shopify_dtc",
       "detectedPlatform": "nextjs_custom",
       "detectedPlatformLabel": "Custom Code / Next.js",
@@ -8829,7 +8829,7 @@
       "hasEntitySchema": false,
       "hasFaqSchema": false,
       "hasOfferSchema": false,
-      "headlineSummary": "hoka.com allows GPTBot and PerplexityBot (HTTP 200) with 9 server-rendered words on hoka.com. Live protocol inspection flagged /llms.txt, /agents.md, 3-pillar JSON-LD (0/3 active) as pending before answer engines can verify pricing and FAQ facts directly.",
+      "headlineSummary": "HOKA allows GPTBot and PerplexityBot (HTTP 200) with 9 server-rendered words on HOKA. Live protocol inspection flagged /llms.txt, /agents.md, 3-pillar JSON-LD (0/3 active) as pending before answer engines can verify pricing and FAQ facts directly.",
       "topGapSummary": "Missing /llms.txt + /agents.md (0/3 JSON-LD pillars live)",
       "qualityScore": 10,
       "publishedAt": "2026-11-19T08:35:03.461Z"
@@ -10212,7 +10212,7 @@
     },
     {
       "domain": "helixsleep.com",
-      "brandName": "helixsleep.com",
+      "brandName": "Helix Sleep",
       "vertical": "shopify_dtc",
       "detectedPlatform": "nextjs_custom",
       "detectedPlatformLabel": "Custom Code / Next.js",
@@ -10237,7 +10237,7 @@
       "hasEntitySchema": false,
       "hasFaqSchema": false,
       "hasOfferSchema": false,
-      "headlineSummary": "helixsleep.com restricts GPTBot, OAI-SearchBot, or PerplexityBot via robots.txt or HTTP 403 edge WAF rules. Live protocol inspection flagged /llms.txt, /agents.md, 3-pillar JSON-LD (0/3 active) as pending before answer engines can verify pricing and FAQ facts directly.",
+      "headlineSummary": "Helix Sleep restricts GPTBot, OAI-SearchBot, or PerplexityBot via robots.txt or HTTP 403 edge WAF rules. Live protocol inspection flagged /llms.txt, /agents.md, 3-pillar JSON-LD (0/3 active) as pending before answer engines can verify pricing and FAQ facts directly.",
       "topGapSummary": "AI search crawlers (PerplexityBot) restricted on root crawl",
       "qualityScore": 10,
       "publishedAt": "2026-11-19T09:10:46.073Z"
@@ -11332,7 +11332,7 @@
     },
     {
       "domain": "docsend.com",
-      "brandName": "ERROR",
+      "brandName": "DocSend",
       "vertical": "b2b_saas",
       "detectedPlatform": "nextjs_custom",
       "detectedPlatformLabel": "Custom Code / Next.js",
@@ -11364,7 +11364,7 @@
     },
     {
       "domain": "pandadoc.com",
-      "brandName": "Vercel Security Checkpoint",
+      "brandName": "PandaDoc",
       "vertical": "b2b_saas",
       "detectedPlatform": "nextjs_custom",
       "detectedPlatformLabel": "Custom Code / Next.js",
@@ -11389,7 +11389,7 @@
       "hasEntitySchema": false,
       "hasFaqSchema": false,
       "hasOfferSchema": false,
-      "headlineSummary": "Vercel Security Checkpoint allows GPTBot and PerplexityBot (HTTP 200) with 18 server-rendered words on pandadoc.com. Live protocol inspection flagged /llms.txt, /agents.md, 3-pillar JSON-LD (0/3 active) as pending before answer engines can verify pricing and FAQ facts directly.",
+      "headlineSummary": "PandaDoc allows GPTBot and PerplexityBot (HTTP 200) with 18 server-rendered words on pandadoc.com. Live protocol inspection flagged /llms.txt, /agents.md, 3-pillar JSON-LD (0/3 active) as pending before answer engines can verify pricing and FAQ facts directly.",
       "topGapSummary": "Missing /llms.txt + /agents.md (0/3 JSON-LD pillars live)",
       "qualityScore": 10,
       "publishedAt": "2026-11-19T17:47:29.313Z"
@@ -16260,7 +16260,7 @@
     },
     {
       "domain": "persona.com",
-      "brandName": "PERSONA.COM",
+      "brandName": "Persona",
       "vertical": "b2b_saas",
       "detectedPlatform": "webflow",
       "detectedPlatformLabel": "Webflow",

@@ -90,6 +90,11 @@ export function buildPlainEnglishSiteDiagnosis(
   }
 
   if (blockedBots.length > 0 || input.robotsAiBotStatus.waf_blocked) {
+    const isUnverifiedIpChallenge =
+      input.robotsAiBotStatus.waf_blocked &&
+      input.robotsAiBotStatus.waf_block_reason !== 'robots_disallow' &&
+      input.robotsAiBotStatus['OAI-SearchBot'] !== false &&
+      input.robotsAiBotStatus.ClaudeBot !== false;
     const blockedText =
       blockedBots.length > 0
         ? blockedBots.join(', ')
@@ -97,12 +102,17 @@ export function buildPlainEnglishSiteDiagnosis(
     issues.push({
       id: 'bots_blocked',
       severity: 'fix_first',
-      badgeLabel: 'FIX FIRST · AI BLOCKED',
-      whatIsWrong: `${host} is blocking ${blockedText} from opening your pages.`,
-      whyItMatters:
-        'When ChatGPT or Perplexity cannot read your website, they either leave your business out of buyer recommendations or copy outdated info from third-party directories.',
+      badgeLabel: isUnverifiedIpChallenge
+        ? 'VERIFY WAF · BOT CHALLENGE (403)'
+        : 'FIX FIRST · AI BLOCKED',
+      whatIsWrong: isUnverifiedIpChallenge
+        ? `${host} allows AI crawlers in robots.txt, while its edge firewall returned HTTP 403 to unverified cloud-IP bot User-Agents (${blockedText}).`
+        : `${host} is blocking ${blockedText} from opening your pages.`,
+      whyItMatters: isUnverifiedIpChallenge
+        ? 'Strict Bot Fight Mode rules block non-verified IPs and can also drop real PerplexityBot or OAI-SearchBot crawls unless Verified AI Bots and published crawler IP ranges are explicitly allowlisted.'
+        : 'When ChatGPT or Perplexity cannot read your website, they either leave your business out of buyer recommendations or copy outdated info from third-party directories.',
       howToFixPlain:
-        'Open Step 02 and copy the 1-Click AI Fix Prompt into your AI tool (Claude, ChatGPT, Antigravity, or Cursor) to update robots.txt and firewall rules.',
+        'Open Step 02 and copy the 1-Click AI Fix Prompt into your AI tool (Claude, ChatGPT, Antigravity, or Cursor) to verify robots.txt and Verified Bot WAF allowlist rules.',
       actionLabel: 'Fix With 1-Click AI Prompt →',
       actionTarget: 'copy_ai_fix_prompt_step2',
     });

@@ -42,6 +42,11 @@ export type AttributionEventType =
   | 'ai_referral_conversion'
   | 'ai_bot_crawl';
 
+export type WafBlockReason =
+  | 'robots_disallow'
+  | 'unverified_ip_bot_challenge'
+  | 'cloud_ip_challenge';
+
 export type RobotsAiBotStatus = {
   GPTBot: boolean;
   'OAI-SearchBot': boolean;
@@ -49,6 +54,7 @@ export type RobotsAiBotStatus = {
   ClaudeBot: boolean;
   'Google-Extended': boolean;
   waf_blocked: boolean;
+  waf_block_reason?: WafBlockReason;
 };
 
 export type DigestFrequency = 'daily' | 'weekly' | 'monthly' | 'off';

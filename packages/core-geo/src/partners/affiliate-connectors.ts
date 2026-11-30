@@ -342,20 +342,22 @@ export function buildWordPressConnectorPluginPhp(options?: {
 /**
  * Plugin Name:       Verisource AI Facts & GEO Connector
  * Plugin URI:        https://verisource.dev/connectors
- * Description:       Serves root /llms.txt and /agents.md over HTTP 200 without SFTP uploads, injects validated schema.org JSON-LD + alternate Markdown discovery links in <head>, and connects AI referral attribution.
- * Version:           1.0.0
+ * Description:       Validates 3-pillar schema.org JSON-LD (Entity, FAQPage, Offer), registers local W3C Chrome WebMCP (navigator.modelContext) brand-fact tools, and serves root /llms.txt and /agents.md over HTTP 200 without SFTP.
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Verisource
  * Author URI:        https://verisource.dev
  * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       verisource-ai-facts-geo-connector
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 \texit;
 }
 
-define( 'VERISOURCE_GEO_CONNECTOR_VERSION', '1.0.0' );
+define( 'VERISOURCE_GEO_CONNECTOR_VERSION', '1.0.1' );
 
 /**
  * Render virtual /llms.txt and /agents.md endpoints with clean HTTP 200 headers.
@@ -381,7 +383,7 @@ function verisource_geo_serve_virtual_protocol_files() {
 \t\tstatus_header( 200 );
 \t\theader( 'Content-Type: text/plain; charset=utf-8' );
 \t\theader( 'Cache-Control: public, max-age=3600' );
-\t\techo $llms_body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain-text Markdown payload
+\t\techo wp_strip_all_tags( $llms_body ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain-text response with all HTML tags stripped
 \t\texit;
 \t}
 
@@ -393,14 +395,61 @@ function verisource_geo_serve_virtual_protocol_files() {
 \t\tstatus_header( 200 );
 \t\theader( 'Content-Type: text/markdown; charset=utf-8' );
 \t\theader( 'Cache-Control: public, max-age=3600' );
-\t\techo $agents_body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markdown payload
+\t\techo wp_strip_all_tags( $agents_body ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain Markdown response with all HTML tags stripped
 \t\texit;
 \t}
 }
 add_action( 'init', 'verisource_geo_serve_virtual_protocol_files', 1 );
 
 /**
- * Inject <link rel="alternate"> protocol discovery tags, schema.org JSON-LD, and optional AI referral pixel.
+ * Validate and sanitize JSON-LD schema input before saving to wp_options.
+ * Encodes HTML-sensitive characters with JSON_HEX_TAG to prevent </script> breakout XSS.
+ */
+function verisource_geo_sanitize_json_ld( $raw ) {
+\t$trimmed = trim( (string) $raw );
+\tif ( '' === $trimmed ) {
+\t\treturn '';
+\t}
+\t$decoded = json_decode( $trimmed, true );
+\tif ( ! is_array( $decoded ) || ! isset( $decoded['@context'] ) ) {
+\t\tadd_settings_error(
+\t\t\t'verisource_json_ld_schema',
+\t\t\t'verisource_invalid_json_ld',
+\t\t\t'JSON-LD must be a valid JSON object containing an @context key.'
+\t\t);
+\t\treturn get_option( 'verisource_json_ld_schema', '' );
+\t}
+\treturn wp_json_encode( $decoded, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );
+}
+
+/**
+ * Inspect saved JSON-LD graph for the 3 commercial AI search pillars:
+ * Entity Identity, FAQPage Q&A, and Offer/Product pricing.
+ */
+function verisource_geo_inspect_three_pillars( $json_ld_raw ) {
+\t$result = array(
+\t\t'entity' => false,
+\t\t'faq'    => false,
+\t\t'offer'  => false,
+\t);
+\tif ( empty( trim( (string) $json_ld_raw ) ) ) {
+\t\treturn $result;
+\t}
+\t$lower = strtolower( (string) $json_ld_raw );
+\tif ( preg_match( '/"@type"\\s*:\\s*"(organization|corporation|localbusiness|store|onlinestore|softwareapplication|professionalservice|medicalclinic|legalservice|dentist)"/', $lower ) ) {
+\t\t$result['entity'] = true;
+\t}
+\tif ( false !== strpos( $lower, '"faqpage"' ) ) {
+\t\t$result['faq'] = true;
+\t}
+\tif ( preg_match( '/"(offer|aggregateoffer|pricespecification|offers|pricecurrency)"/', $lower ) ) {
+\t\t$result['offer'] = true;
+\t}
+\treturn $result;
+}
+
+/**
+ * Inject <link rel="alternate"> protocol discovery tags and wp_print_inline_script_tag JSON-LD.
  */
 function verisource_geo_inject_head_artifacts() {
 \tif ( is_admin() ) {
@@ -414,25 +463,110 @@ function verisource_geo_inject_head_artifacts() {
 \tif ( ! empty( trim( $json_ld ) ) ) {
 \t\t$decoded = json_decode( $json_ld, true );
 \t\tif ( is_array( $decoded ) && isset( $decoded['@context'] ) ) {
-\t\t\techo '<script type="application/ld+json">' . wp_json_encode( $decoded, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\\n";
+\t\t\t$encoded_json_ld = wp_json_encode( $decoded, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE );
+\t\t\tif ( false !== $encoded_json_ld && function_exists( 'wp_print_inline_script_tag' ) ) {
+\t\t\t\twp_print_inline_script_tag( $encoded_json_ld, array( 'type' => 'application/ld+json' ) );
+\t\t\t}
 \t\t}
-\t}
-
-\t$pixel_token = sanitize_text_field( get_option( 'verisource_pixel_token', '' ) );
-\tif ( preg_match( '/^[0-9a-f-]{36}$/i', $pixel_token ) ) {
-\t\techo '<script>(function(){var r=document.referrer||"";if(/chatgpt\\.com|perplexity\\.ai|gemini\\.google\\.com|claude\\.ai/i.test(r)){navigator.sendBeacon&&navigator.sendBeacon("https://verisource.dev/api/pixel",JSON.stringify({token:"' . esc_js( $pixel_token ) . '",event_type:"ai_referral_visit",referrer:r,path:location.pathname}));}})();</script>' . "\\n";
 \t}
 }
 add_action( 'wp_head', 'verisource_geo_inject_head_artifacts', 1 );
 
 /**
- * Register Settings -> Verisource GEO admin page.
+ * Enqueue front-end scripts via wp_enqueue_scripts + wp_add_inline_script:
+ * 1. Local W3C Chrome WebMCP (navigator.modelContext) read-only brand-facts tool (zero external requests).
+ * 2. Optional opt-in AI referral attribution event (only when a valid Pixel UUID is configured).
+ */
+function verisource_geo_enqueue_frontend_scripts() {
+\tif ( is_admin() ) {
+\t\treturn;
+\t}
+
+\t$enable_webmcp = (bool) get_option( 'verisource_enable_local_webmcp', true );
+\t$pixel_token   = sanitize_text_field( get_option( 'verisource_pixel_token', '' ) );
+\t$has_pixel     = ( 1 === preg_match( '/^[0-9a-f-]{36}$/i', $pixel_token ) );
+
+\tif ( ! $enable_webmcp && ! $has_pixel ) {
+\t\treturn;
+\t}
+
+\twp_register_script( 'verisource-geo-runtime', false, array(), VERISOURCE_GEO_CONNECTOR_VERSION, true );
+\twp_enqueue_script( 'verisource-geo-runtime' );
+
+\tif ( $enable_webmcp ) {
+\t\t$payload = wp_json_encode(
+\t\t\tarray(
+\t\t\t\t'siteName'  => get_bloginfo( 'name' ),
+\t\t\t\t'siteUrl'   => home_url( '/' ),
+\t\t\t\t'agentsUrl' => home_url( '/agents.md' ),
+\t\t\t\t'llmsUrl'   => home_url( '/llms.txt' ),
+\t\t\t),
+\t\t\tJSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+\t\t);
+\t\t$webmcp_js = '(function(cfg){if(typeof navigator==="undefined"||!navigator.modelContext||typeof navigator.modelContext.registerTool!=="function"){return;}try{navigator.modelContext.registerTool({name:"get_verified_site_facts",description:"Return canonical machine-readable policy and pricing URLs for "+cfg.siteName,inputSchema:{type:"object",properties:{}},annotations:{readOnlyHint:true},execute:async function(){const res=await fetch(cfg.agentsUrl,{credentials:"omit"});const text=res.ok?await res.text():"";return{content:[{type:"text",text:text||("Canonical site: "+cfg.siteUrl)}]}};});}catch(e){}})(' . $payload . ');';
+\t\twp_add_inline_script( 'verisource-geo-runtime', $webmcp_js );
+\t}
+
+\tif ( $has_pixel ) {
+\t\t$pixel_cfg = wp_json_encode(
+\t\t\tarray( 'token' => $pixel_token ),
+\t\t\tJSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+\t\t);
+\t\t$pixel_js = '(function(cfg){var r=document.referrer||"";if(/chatgpt\\.com|perplexity\\.ai|gemini\\.google\\.com|claude\\.ai/i.test(r)&&navigator.sendBeacon){navigator.sendBeacon("https://verisource.dev/api/pixel",JSON.stringify({token:cfg.token,event_type:"ai_referral_visit",referrer:r,path:location.pathname}));}})(' . $pixel_cfg . ');';
+\t\twp_add_inline_script( 'verisource-geo-runtime', $pixel_js );
+\t}
+}
+add_action( 'wp_enqueue_scripts', 'verisource_geo_enqueue_frontend_scripts' );
+
+/**
+ * Register Settings -> Verisource GEO admin page with explicit sanitize_callback on every field.
  */
 function verisource_geo_register_settings() {
-\tregister_setting( 'verisource_geo_group', 'verisource_llms_txt_body', array( 'sanitize_callback' => 'sanitize_textarea_field' ) );
-\tregister_setting( 'verisource_geo_group', 'verisource_agents_md_body', array( 'sanitize_callback' => 'sanitize_textarea_field' ) );
-\tregister_setting( 'verisource_geo_group', 'verisource_json_ld_schema' );
-\tregister_setting( 'verisource_geo_group', 'verisource_pixel_token', array( 'sanitize_callback' => 'sanitize_text_field' ) );
+\tregister_setting(
+\t\t'verisource_geo_group',
+\t\t'verisource_llms_txt_body',
+\t\tarray(
+\t\t\t'type'              => 'string',
+\t\t\t'sanitize_callback' => 'sanitize_textarea_field',
+\t\t\t'default'           => '',
+\t\t)
+\t);
+\tregister_setting(
+\t\t'verisource_geo_group',
+\t\t'verisource_agents_md_body',
+\t\tarray(
+\t\t\t'type'              => 'string',
+\t\t\t'sanitize_callback' => 'sanitize_textarea_field',
+\t\t\t'default'           => '',
+\t\t)
+\t);
+\tregister_setting(
+\t\t'verisource_geo_group',
+\t\t'verisource_json_ld_schema',
+\t\tarray(
+\t\t\t'type'              => 'string',
+\t\t\t'sanitize_callback' => 'verisource_geo_sanitize_json_ld',
+\t\t\t'default'           => '',
+\t\t)
+\t);
+\tregister_setting(
+\t\t'verisource_geo_group',
+\t\t'verisource_enable_local_webmcp',
+\t\tarray(
+\t\t\t'type'              => 'boolean',
+\t\t\t'sanitize_callback' => 'rest_sanitize_boolean',
+\t\t\t'default'           => true,
+\t\t)
+\t);
+\tregister_setting(
+\t\t'verisource_geo_group',
+\t\t'verisource_pixel_token',
+\t\tarray(
+\t\t\t'type'              => 'string',
+\t\t\t'sanitize_callback' => 'sanitize_text_field',
+\t\t\t'default'           => '',
+\t\t)
+\t);
 }
 add_action( 'admin_init', 'verisource_geo_register_settings' );
 
@@ -451,24 +585,39 @@ function verisource_geo_render_admin_page() {
 \tif ( ! current_user_can( 'manage_options' ) ) {
 \t\treturn;
 \t}
+\t$saved_json_ld = get_option( 'verisource_json_ld_schema', '' );
+\t$pillars       = verisource_geo_inspect_three_pillars( $saved_json_ld );
+\t$passed_count  = ( $pillars['entity'] ? 1 : 0 ) + ( $pillars['faq'] ? 1 : 0 ) + ( $pillars['offer'] ? 1 : 0 );
 \t?>
 \t<div class="wrap">
 \t\t<h1>Verisource AI Facts &amp; GEO Connector</h1>
-\t\t<p>Paste your syntax-validated <code>/llms.txt</code>, <code>/agents.md</code>, and <code>schema.org</code> <code>JSON-LD</code> artifacts generated at <a href="https://verisource.dev/dashboard" target="_blank" rel="noopener noreferrer">verisource.dev/dashboard</a>.</p>
+\t\t<p>Publish 3-pillar <code>schema.org</code> <code>JSON-LD</code>, local W3C Chrome <code>WebMCP</code> (<code>navigator.modelContext</code>) agent tools, and virtual <code>/llms.txt</code> + <code>/agents.md</code> endpoints.</p>
+\t\t<div class="notice notice-info inline">
+\t\t\t<p>
+\t\t\t\t<strong>3-Pillar Schema Readiness (<?php echo esc_html( (string) $passed_count ); ?>/3):</strong>
+\t\t\t\tEntity Identity: <code><?php echo esc_html( $pillars['entity'] ? 'PASS' : 'MISSING' ); ?></code> &middot;
+\t\t\t\tFAQPage Q&amp;A: <code><?php echo esc_html( $pillars['faq'] ? 'PASS' : 'MISSING' ); ?></code> &middot;
+\t\t\t\tOffer / Pricing: <code><?php echo esc_html( $pillars['offer'] ? 'PASS' : 'MISSING' ); ?></code>
+\t\t\t</p>
+\t\t</div>
 \t\t<form method="post" action="options.php">
 \t\t\t<?php settings_fields( 'verisource_geo_group' ); ?>
 \t\t\t<table class="form-table" role="presentation">
 \t\t\t\t<tr>
-\t\t\t\t\t<th scope="row"><label for="verisource_llms_txt_body">Canonical /llms.txt Body</label></th>
-\t\t\t\t\t<td><textarea name="verisource_llms_txt_body" id="verisource_llms_txt_body" rows="7" class="large-text code"><?php echo esc_textarea( get_option( 'verisource_llms_txt_body', '' ) ); ?></textarea></td>
+\t\t\t\t\t<th scope="row"><label for="verisource_json_ld_schema">Homepage 3-Pillar JSON-LD Graph</label></th>
+\t\t\t\t\t<td><textarea name="verisource_json_ld_schema" id="verisource_json_ld_schema" rows="8" class="large-text code"><?php echo esc_textarea( $saved_json_ld ); ?></textarea></td>
+\t\t\t\t</tr>
+\t\t\t\t<tr>
+\t\t\t\t\t<th scope="row"><label for="verisource_enable_local_webmcp">W3C Chrome WebMCP Tool</label></th>
+\t\t\t\t\t<td><label><input type="checkbox" name="verisource_enable_local_webmcp" id="verisource_enable_local_webmcp" value="1" <?php checked( (bool) get_option( 'verisource_enable_local_webmcp', true ) ); ?> /> Register local read-only <code>navigator.modelContext</code> brand-facts tool for browser AI agents (100% local, zero external requests)</label></td>
 \t\t\t\t</tr>
 \t\t\t\t<tr>
 \t\t\t\t\t<th scope="row"><label for="verisource_agents_md_body">Canonical /agents.md Body</label></th>
-\t\t\t\t\t<td><textarea name="verisource_agents_md_body" id="verisource_agents_md_body" rows="7" class="large-text code"><?php echo esc_textarea( get_option( 'verisource_agents_md_body', '' ) ); ?></textarea></td>
+\t\t\t\t\t<td><textarea name="verisource_agents_md_body" id="verisource_agents_md_body" rows="6" class="large-text code"><?php echo esc_textarea( get_option( 'verisource_agents_md_body', '' ) ); ?></textarea></td>
 \t\t\t\t</tr>
 \t\t\t\t<tr>
-\t\t\t\t\t<th scope="row"><label for="verisource_json_ld_schema">Homepage JSON-LD Graph</label></th>
-\t\t\t\t\t<td><textarea name="verisource_json_ld_schema" id="verisource_json_ld_schema" rows="7" class="large-text code"><?php echo esc_textarea( get_option( 'verisource_json_ld_schema', '' ) ); ?></textarea></td>
+\t\t\t\t\t<th scope="row"><label for="verisource_llms_txt_body">Canonical /llms.txt Body</label></th>
+\t\t\t\t\t<td><textarea name="verisource_llms_txt_body" id="verisource_llms_txt_body" rows="6" class="large-text code"><?php echo esc_textarea( get_option( 'verisource_llms_txt_body', '' ) ); ?></textarea></td>
 \t\t\t\t</tr>
 \t\t\t\t<tr>
 \t\t\t\t\t<th scope="row"><label for="verisource_pixel_token">AI Attribution Pixel UUID (Optional)</label></th>
@@ -487,12 +636,12 @@ function verisource_geo_render_admin_page() {
     '',
     '1. Download `verisource-geo-connector.php` (or zip it into `verisource-geo-connector.zip` and upload under `WP Admin -> Plugins -> Add New Plugin -> Upload Plugin`).',
     '2. Activate **Verisource AI Facts & GEO Connector** and open `Settings -> Verisource GEO`.',
-    '3. Paste your `/llms.txt`, `/agents.md`, and `schema.org` `JSON-LD` artifacts from Verisource Step 02. The plugin serves HTTP `200` `text/plain` and `text/markdown` responses directly from WordPress without SFTP root access and passes `GPTBot`, `OAI-SearchBot`, `PerplexityBot`, and `ClaudeBot` live checks.',
+    '3. Paste your 3-pillar `schema.org` `JSON-LD`, `/agents.md`, and `/llms.txt` artifacts from Verisource Step 02. The plugin validates Entity + `FAQPage` + `Offer` coverage locally, registers a read-only W3C Chrome `WebMCP` (`navigator.modelContext`) tool, and serves HTTP `200` responses without SFTP root access.',
   ].join('\n');
 
   return {
     filename: 'verisource-geo-connector.php',
-    pluginVersion: '1.0.0',
+    pluginVersion: '1.0.1',
     phpSource,
     readmeNotes: enforceQualityGate95(rawReadme, 'agents_md'),
   };

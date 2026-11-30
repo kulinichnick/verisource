@@ -659,12 +659,36 @@ export async function probeDomainHttpReadiness(
           'Google-Extended': true,
         };
 
+  const homeWasWafChallenged =
+    homeRes.status === 403 ||
+    homeRes.status === 429 ||
+    homeRes.headers?.get('cf-mitigated') === 'challenge' ||
+    /Just a moment\.\.\.|cf-browser-verification|Attention Required!|Vercel Security Checkpoint/i.test(
+      homeRes.body.slice(0, 1400)
+    );
+
+  const hadExplicitRobotsDisallow =
+    !robotsRules.GPTBot ||
+    !robotsRules['OAI-SearchBot'] ||
+    !robotsRules.PerplexityBot ||
+    !robotsRules.ClaudeBot ||
+    !robotsRules['Google-Extended'];
+
   if (wafProbe.gptBotHttpBlocked) robotsRules.GPTBot = false;
   if (wafProbe.perplexityHttpBlocked) robotsRules.PerplexityBot = false;
 
   const robotsAiBotStatus: RobotsAiBotStatus = {
     ...robotsRules,
     waf_blocked: wafProbe.wafBlocked,
+    ...(hadExplicitRobotsDisallow
+      ? { waf_block_reason: 'robots_disallow' as const }
+      : wafProbe.wafBlocked
+        ? {
+            waf_block_reason: homeWasWafChallenged
+              ? ('cloud_ip_challenge' as const)
+              : ('unverified_ip_bot_challenge' as const),
+          }
+        : {}),
   };
 
   const validLlmsTxt =
