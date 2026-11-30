@@ -139,10 +139,77 @@ async function sendViaRelay({ toEmail, subject, bodyText }) {
   };
 }
 
+const UNPITCHABLE_TROPHY_CLIENT_DOMAINS = new Set([
+  'youtube.com',
+  'google.com',
+  'spotify.com',
+  'netflix.com',
+  'cisco.com',
+  'apple.com',
+  'microsoft.com',
+  'amazon.com',
+  'meta.com',
+  'dropbox.com',
+  'vercel.com',
+  'stripe.com',
+  'shopify.com',
+  'panasonic.com',
+  'rogers.com',
+  'virginholidays.co.uk',
+  'uber.com',
+  'airbnb.com',
+  'disney.com',
+  'nike.com',
+  'adidas.com',
+  'patagonia.com',
+  'zappos.com',
+  'opera.com',
+  'harvard.edu',
+  'pantone.com',
+  'polestar.com',
+  'birkenstock.com',
+]);
+
+const GENERIC_GATEKEEPER_LOCALS = new Set([
+  'hey',
+  'hello',
+  'hi',
+  'contact',
+  'info',
+  'newbiz',
+  'newbusiness',
+  'inquiries',
+  'inquiry',
+  'partnerships',
+  'sales',
+  'humans',
+  'clients',
+  'business',
+  'support',
+  'team',
+  'office',
+  'studio',
+  'london',
+  'ny',
+]);
+
+function isUnpitchableTrophyClient(rawDomain) {
+  const clean = String(rawDomain ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//i, '')
+    .replace(/^www\./i, '')
+    .split(/[/?#]/)[0];
+  if (!clean) return true;
+  if (/\.(gov|edu|mil|ac\.uk|gov\.uk)$/i.test(clean)) return true;
+  return UNPITCHABLE_TROPHY_CLIENT_DOMAINS.has(clean);
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
   const sendEmail = args.includes('--send-email') && !dryRun;
+  const allowRoleInbox = args.includes('--allow-role-inbox');
   const nowIso = new Date().toISOString();
 
   const sbUrl = resolveSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
@@ -156,9 +223,13 @@ async function main() {
   const agencyPath = path.join(ACTIVE_OPS_DIR, 'agency_targets.json');
   const manifest = JSON.parse(fs.readFileSync(agencyPath, 'utf8'));
 
-  const candidateAgencies = (manifest.agencies ?? []).filter(
-    (a) => a.auditSlug && !a.warmFollowUpSentAt && a.publicContactChannel
-  );
+  const candidateAgencies = (manifest.agencies ?? []).filter((a) => {
+    if (!a.auditSlug || a.warmFollowUpSentAt || !a.publicContactChannel) return false;
+    if (isUnpitchableTrophyClient(a.caseStudyClientDomain)) return false;
+    const localPart = a.publicContactChannel.trim().toLowerCase().split('@')[0] ?? '';
+    if (!allowRoleInbox && GENERIC_GATEKEEPER_LOCALS.has(localPart)) return false;
+    return true;
+  });
 
   const allOpenedRes = await fetch(
     `${sbUrl}/rest/v1/agency_pitch_reports?views_count=gte.1&order=views_count.desc,created_at.desc&select=*`,
