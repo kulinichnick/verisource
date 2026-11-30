@@ -80,10 +80,9 @@ function describeTopTechnicalGap(summary) {
   if (!bots.PerplexityBot) blockedList.push('PerplexityBot');
   if (!bots.ClaudeBot) blockedList.push('ClaudeBot');
 
-  if (bots.waf_blocked || blockedList.length > 0) {
-    const label =
-      blockedList.length > 0 ? blockedList.join(', ') : 'Edge WAF HTTP 403';
-    return `AI search crawlers (${label}) restricted on root crawl`;
+  const isConfirmedRobotsBlock = bots.waf_block_reason === 'robots_disallow';
+  if (isConfirmedRobotsBlock && blockedList.length > 0) {
+    return `robots.txt Disallow rule blocking ${blockedList.join(', ')} on root crawl`;
   }
 
   const pillars = countJsonLdPillars(summary);
@@ -92,11 +91,17 @@ function describeTopTechnicalGap(summary) {
     return `Client-side JS trap (${words} non-JS words visible to GPTBot & PerplexityBot; ${pillars}/3 JSON-LD pillars)`;
   }
   if (pillars < 3) {
-    const missing = [];
-    if (!summary.jsonLdReadiness?.hasEntityIdentity) missing.push('Entity');
-    if (!summary.jsonLdReadiness?.hasFaqPage) missing.push('FAQPage');
-    if (!summary.jsonLdReadiness?.hasOfferOrPricing) missing.push('Offer');
-    return `Missing ${missing.join(' + ')} JSON-LD schema (${pillars}/3 commercial pillars live)`;
+    const missingArr = Array.isArray(summary.jsonLdReadiness?.missingAiGraphPillars)
+      ? summary.jsonLdReadiness.missingAiGraphPillars.map((p) =>
+          p === 'entity_identity' ? 'Entity' : p === 'faq_page' ? 'FAQPage' : 'Offer'
+        )
+      : [];
+    const missingLabel =
+      missingArr.length > 0 ? missingArr.join(' + ') : 'Entity + FAQPage + Offer';
+    return `Missing ${missingLabel} JSON-LD schema (${pillars}/3 commercial pillars live)`;
+  }
+  if (bots.waf_blocked || blockedList.length > 0) {
+    return `Edge bot-verification HTTP 403 challenge on unverified crawler IPs (${pillars}/3 JSON-LD pillars live)`;
   }
   if (summary.isShopify && summary.agentsMdStatus === 'default_boilerplate') {
     return `Shopify storefront serves stock boilerplate /agents.md without verified shipping or return policies`;
@@ -108,16 +113,19 @@ function describeTopTechnicalGap(summary) {
 }
 
 function buildScorecardHeadline(brandName, domain, summary) {
+  const isConfirmedRobotsBlock =
+    summary.robotsAiBotStatus.waf_block_reason === 'robots_disallow';
   const botsOk =
-    summary.robotsAiBotStatus.GPTBot &&
-    summary.robotsAiBotStatus.PerplexityBot &&
-    !summary.robotsAiBotStatus.waf_blocked;
+    !isConfirmedRobotsBlock &&
+    (summary.robotsAiBotStatus.GPTBot ||
+      summary.robotsAiBotStatus.waf_block_reason === 'unverified_ip_bot_challenge' ||
+      summary.robotsAiBotStatus.waf_block_reason === 'cloud_ip_challenge');
   const pillars = countJsonLdPillars(summary);
   const words = summary.crawlerReadability?.visibleWordCount ?? 0;
 
   const firstSentence = botsOk
-    ? `${brandName} allows GPTBot and PerplexityBot (HTTP 200) with ${words.toLocaleString('en-US')} server-rendered words on ${domain}.`
-    : `${domain} restricts GPTBot, OAI-SearchBot, or PerplexityBot via robots.txt or HTTP 403 edge WAF rules.`;
+    ? `${brandName} permits AI search crawlers in robots.txt with ${words.toLocaleString('en-US')} server-rendered words on ${domain}.`
+    : `${domain} restricts GPTBot, OAI-SearchBot, or PerplexityBot via explicit robots.txt Disallow rules.`;
 
   const missingParts = [];
   if (summary.llmsTxtStatus !== 'present') missingParts.push('/llms.txt');

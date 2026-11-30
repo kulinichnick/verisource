@@ -21,6 +21,7 @@
     "ops:gsc": "node scripts/growth_workflows/ops-gsc-heal.mjs",
     "ops:video": "node scripts/growth_workflows/ops-video-factory.mjs",
     "ops:weekly": "node scripts/growth_workflows/ops-weekly.mjs",
+    "ops:launchpad": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/human-launch-pad.ps1",
     "clean": "pnpm -r clean"
   },
   "devDependencies": {
