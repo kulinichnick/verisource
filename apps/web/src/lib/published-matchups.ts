@@ -1167,6 +1167,48 @@ const RAW_CURATED_MATCHUPS: ReadonlyArray<Omit<CuratedMatchupSpec, 'slug'>> = [
     angle:
       'Connected fleet operations /llms.txt documentation feed vs. entity JSON-LD coverage.',
   },
+  {
+    cohort: 'PROPERTY MANAGEMENT & REAL ESTATE SAAS',
+    domainA: 'appfolio.com',
+    domainB: 'buildium.com',
+    angle:
+      'Enterprise property management Next.js SSR and JSON-LD schema vs. WordPress SMB landlord readiness.',
+  },
+  {
+    cohort: 'PROPERTY MANAGEMENT & REAL ESTATE SAAS',
+    domainA: 'appfolio.com',
+    domainB: 'entrata.com',
+    angle:
+      'Multifamily property OS AI crawler access, server-rendered copy density, and 3-pillar JSON-LD.',
+  },
+  {
+    cohort: 'LEGAL PRACTICE MANAGEMENT SAAS',
+    domainA: 'mycase.com',
+    domainB: 'clio.com',
+    angle:
+      'Law firm practice management GPTBot and PerplexityBot HTTP crawlability vs. commercial JSON-LD schema.',
+  },
+  {
+    cohort: 'LEGAL PRACTICE MANAGEMENT SAAS',
+    domainA: 'mycase.com',
+    domainB: 'practicepanther.com',
+    angle:
+      'Next.js vs. WordPress legal billing and case management schema.org coverage in AI search.',
+  },
+  {
+    cohort: 'SALON, MEDSPA & WELLNESS COMMERCE SAAS',
+    domainA: 'zenoti.com',
+    domainB: 'boulevard.io',
+    angle:
+      'Enterprise medspa and salon booking platform JSON-LD pillars, /llms.txt feeds, and bot readiness.',
+  },
+  {
+    cohort: 'SALON, MEDSPA & WELLNESS COMMERCE SAAS',
+    domainA: 'mindbodyonline.com',
+    domainB: 'vagaro.com',
+    angle:
+      'Fitness and studio booking market leader SSR copy extraction vs. Webflow AI crawler readiness.',
+  },
 ];
 
 export interface ResolvedPublishedMatchup extends CuratedMatchupSpec {

@@ -240,7 +240,7 @@ async function runSocialTeardowns(nowIso) {
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean)
-    : ['perplexity.ai', 'gusto.com', 'rhone.com'];
+    : ['appfolio.com', 'mindbodyonline.com', 'drinklmnt.com'];
   console.log(
     `[ops:weekly] 1/3 Running hallucination-teardown-creator across ${candidates.length} recognizable brands...`
   );
@@ -280,15 +280,19 @@ async function runSocialTeardowns(nowIso) {
 
     const pillars = Array.isArray(summary.jsonLdReadiness?.missingAiGraphPillars)
       ? Math.max(0, 3 - summary.jsonLdReadiness.missingAiGraphPillars.length)
-      : 1;
-    const botsBlocked =
-      !summary.robotsAiBotStatus.GPTBot ||
-      !summary.robotsAiBotStatus.PerplexityBot ||
-      summary.robotsAiBotStatus.waf_blocked;
+      : summary.jsonLdReadiness?.pillarsPassedCount ?? 1;
+    const isConfirmedRobotsBlock =
+      summary.robotsAiBotStatus.waf_block_reason === 'robots_disallow';
+    const isCloudEdgeChallenge =
+      summary.robotsAiBotStatus.waf_block_reason === 'cloud_ip_challenge' ||
+      summary.robotsAiBotStatus.waf_block_reason === 'unverified_ip_bot_challenge' ||
+      (summary.robotsAiBotStatus.waf_blocked && !isConfirmedRobotsBlock);
     const agentsHuman = formatAgentsStatusHuman(summary.agentsMdStatus);
-    const leftFinding = botsBlocked
-      ? `AI bot block detected on ${summary.hostname} while ${3 - pillars} of 3 JSON-LD pillars are missing.`
-      : `${summary.hostname} ships ${pillars}/3 JSON-LD pillars, /llms.txt is ${summary.llmsTxtStatus}, and /agents.md is ${agentsHuman}.`;
+    const leftFinding = isConfirmedRobotsBlock
+      ? `Explicit robots.txt Disallow rule blocks AI search bots on ${summary.hostname} (${pillars}/3 JSON-LD pillars).`
+      : isCloudEdgeChallenge
+        ? `${summary.hostname} allows bots in robots.txt while edge WAF challenges unverified crawler IPs (${pillars}/3 JSON-LD pillars).`
+        : `${summary.hostname} ships ${pillars}/3 JSON-LD pillars, /llms.txt is ${summary.llmsTxtStatus}, and /agents.md is ${agentsHuman}.`;
     const shortPlatform =
       (summary.detectedPlatformLabel ?? 'Site') === 'Custom Code / Next.js'
         ? 'Next.js'
@@ -325,8 +329,11 @@ async function runSocialTeardowns(nowIso) {
     );
 
     const targetSubreddit = summary.isShopify ? 'r/shopify' : 'r/bigseo';
+    const readabilityClause = isCloudEdgeChallenge
+      ? `robots.txt permits AI bots while edge WAF challenges unverified cloud IPs`
+      : `${(summary.crawlerReadability?.visibleWordCount ?? 500).toLocaleString('en-US')} server-rendered words on the root HTML`;
     const redditPost = enforceQualityGate95(
-      `[${targetSubreddit} Breakdown] Checked how AI search crawlers read ${summary.hostname}: ${summary.crawlerReadability?.visibleWordCount ?? 500} server-rendered words on the root HTML, /llms.txt is ${summary.llmsTxtStatus}, /agents.md is ${summary.agentsMdStatus}, and ${pillars}/3 JSON-LD schema pillars (Organization, FAQPage, Offer) are present. If you want to test your own storefront without paid tools, curl your /robots.txt with a GPTBot user-agent and verify your homepage @graph includes Offer priceCurrency alongside FAQPage Q&As.`
+      `[${targetSubreddit} Breakdown] Checked how AI search crawlers read ${summary.hostname}: ${readabilityClause}, /llms.txt is ${summary.llmsTxtStatus}, /agents.md is ${summary.agentsMdStatus}, and ${pillars}/3 JSON-LD schema pillars (Organization, FAQPage, Offer) are present. If you want to test your own storefront without paid tools, curl your /robots.txt with a GPTBot user-agent and verify your homepage @graph includes Offer priceCurrency alongside FAQPage Q&As.`
     );
 
     teardowns.push({
@@ -732,6 +739,12 @@ async function runRetentionWatchdogAndLedger(nowIso) {
     `- [x] **Idempotent Stripe Webhooks & 14-Day \`$19\` Credit Coupon:** Verified in \`apps/web/src/app/api/webhooks/stripe/route.ts\` & \`checkout/route.ts\`.`,
     `- [x] **Automated Weekly Retention Drift Cron:** Scheduled at \`/api/cron/drift-watchdog\` (\`vercel.json\`) + Cloudflare Worker 6h sweep.`,
     `- [x] **90% Autonomous Growth SOPs:** Versioned in \`.gemini/agents/*.md\` and \`scripts/growth_workflows/\`.`,
+    `- [x] **Verified Reference Customer Proof:** Anchor Dataworks (\`anchordataworks.com\` — verified \`100/100\` production fix) published on \`https://verisource.dev\`.`,
+    ``,
+    `## 5. 45-Day Pure-GTM Validation Gate (\`Nov 30, 2026 -> Jan 15, 2027\`)`,
+    `- **Product Surface Feature Freeze:** Active across \`apps/web\`, \`apps/mcp-worker\`, \`apps/extension\`, \`packages/cli\`, and \`packages/core-geo\` until first recurring revenue lands.`,
+    `- **Jan 15, 2027 Go / No-Go Threshold:** \`>= 3\` recurring paid subscriptions (\`$49\`/\`$99\`/\`$249\`) **OR** \`>= 1\` \`$249/mo\` Agency White-Label subscription + \`>= 5\` paid \`$19\` Audit Passes.`,
+    `- **Stocked Outbound & Organic Inventory:** \`50/50\` verified boutique agency briefs (\`/audit/[slug]\`), \`540\` public \`/report/[domain]\` scorecards, and \`169\` \`/vs/[matchup]\` rival comparison pages.`,
     ``,
   ].join('\n');
 

@@ -8,7 +8,7 @@ Canonical Web Console: https://verisource.dev
 Parent Organization: Anchor Dataworks
 11-Capability Platform & Agent CLI Architecture: https://verisource.dev/features
 Read-Only Crawler Transparency Specification (VerisourceScan/1.0): https://verisource.dev/scanner
-Live Domain Scorecards Directory (530+ Audited Sites): https://verisource.dev/reports
+Live Domain Scorecards Directory (540+ Audited Sites): https://verisource.dev/reports
 Head-to-Head Domain AI Search X-Ray: https://verisource.dev/vs
 Standalone npm CLI & Deterministic Flow Verifier: npx @verisource/cli
 - Zero-auth CLI fallback: \`npx --yes https://verisource.dev/downloads/verisource-cli.tgz scan <url>\`

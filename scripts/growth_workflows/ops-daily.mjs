@@ -85,7 +85,15 @@ function describeTopTechnicalGap(summary) {
     return `robots.txt Disallow rule blocking ${blockedList.join(', ')} on root crawl`;
   }
 
+  const isCloudEdgeChallenge =
+    bots.waf_block_reason === 'cloud_ip_challenge' ||
+    bots.waf_block_reason === 'unverified_ip_bot_challenge' ||
+    (bots.waf_blocked && !isConfirmedRobotsBlock);
+
   const pillars = countJsonLdPillars(summary);
+  if (isCloudEdgeChallenge) {
+    return `Edge bot-verification HTTP 403 challenge on unverified cloud IPs (${pillars}/3 JSON-LD pillars detected)`;
+  }
   if (summary.crawlerReadability?.status === 'csr_js_trap') {
     const words = summary.crawlerReadability?.visibleWordCount ?? 0;
     return `Client-side JS trap (${words} non-JS words visible to GPTBot & PerplexityBot; ${pillars}/3 JSON-LD pillars)`;
@@ -100,9 +108,6 @@ function describeTopTechnicalGap(summary) {
       missingArr.length > 0 ? missingArr.join(' + ') : 'Entity + FAQPage + Offer';
     return `Missing ${missingLabel} JSON-LD schema (${pillars}/3 commercial pillars live)`;
   }
-  if (bots.waf_blocked || blockedList.length > 0) {
-    return `Edge bot-verification HTTP 403 challenge on unverified crawler IPs (${pillars}/3 JSON-LD pillars live)`;
-  }
   if (summary.isShopify && summary.agentsMdStatus === 'default_boilerplate') {
     return `Shopify storefront serves stock boilerplate /agents.md without verified shipping or return policies`;
   }
@@ -115,17 +120,21 @@ function describeTopTechnicalGap(summary) {
 function buildScorecardHeadline(brandName, domain, summary) {
   const isConfirmedRobotsBlock =
     summary.robotsAiBotStatus.waf_block_reason === 'robots_disallow';
+  const isCloudEdgeChallenge =
+    summary.robotsAiBotStatus.waf_block_reason === 'cloud_ip_challenge' ||
+    summary.robotsAiBotStatus.waf_block_reason === 'unverified_ip_bot_challenge' ||
+    (summary.robotsAiBotStatus.waf_blocked && !isConfirmedRobotsBlock);
   const botsOk =
     !isConfirmedRobotsBlock &&
-    (summary.robotsAiBotStatus.GPTBot ||
-      summary.robotsAiBotStatus.waf_block_reason === 'unverified_ip_bot_challenge' ||
-      summary.robotsAiBotStatus.waf_block_reason === 'cloud_ip_challenge');
+    (summary.robotsAiBotStatus.GPTBot || isCloudEdgeChallenge);
   const pillars = countJsonLdPillars(summary);
   const words = summary.crawlerReadability?.visibleWordCount ?? 0;
 
-  const firstSentence = botsOk
-    ? `${brandName} permits AI search crawlers in robots.txt with ${words.toLocaleString('en-US')} server-rendered words on ${domain}.`
-    : `${domain} restricts GPTBot, OAI-SearchBot, or PerplexityBot via explicit robots.txt Disallow rules.`;
+  const firstSentence = isCloudEdgeChallenge
+    ? `${brandName} permits AI search crawlers in robots.txt while serving an edge bot-verification interstitial to unverified cloud IPs on ${domain}.`
+    : botsOk
+      ? `${brandName} permits AI search crawlers in robots.txt with ${words.toLocaleString('en-US')} server-rendered words on ${domain}.`
+      : `${domain} restricts GPTBot, OAI-SearchBot, or PerplexityBot via explicit robots.txt Disallow rules.`;
 
   const missingParts = [];
   if (summary.llmsTxtStatus !== 'present') missingParts.push('/llms.txt');
@@ -900,8 +909,9 @@ async function main() {
         summary.detectedPlatform ??
         (summary.isShopify ? 'shopify' : 'nextjs_custom');
       const platformMeta = getWebsitePlatformMeta(platformId);
+      const cleanBrandName = (entry.brandName ?? '').trim() || summary.brandName;
       const headline = buildScorecardHeadline(
-        summary.brandName,
+        cleanBrandName,
         summary.hostname,
         summary
       );
@@ -918,7 +928,7 @@ async function main() {
 
       return {
         domain: summary.hostname,
-        brandName: summary.brandName,
+        brandName: cleanBrandName,
         vertical: entry.vertical ?? summary.industryVertical ?? 'general_b2b',
         detectedPlatform: platformId,
         detectedPlatformLabel: platformMeta.displayName,

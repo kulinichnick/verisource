@@ -22,7 +22,7 @@ const RESOURCE_MENU_ITEMS: ReadonlyArray<{
   {
     href: '/reports',
     label: 'Live Domain Scorecards',
-    sublabel: '530+ audited SaaS & Shopify sites',
+    sublabel: '540+ audited SaaS & Shopify sites',
   },
   {
     href: '/vs',
