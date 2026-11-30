@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-11-30T20:51:45.132Z",
+  "updatedAt": "2026-11-30T21:04:57.634Z",
   "batchSizeDefault": 2,
   "agencies": [
     {
@@ -1790,6 +1790,81 @@
       "status": "audited",
       "auditedAt": "2026-11-30T20:51:45.132Z",
       "auditSlug": "unionbay-com-j6gj"
+    },
+    {
+      "agencyName": "Flying Cat Marketing",
+      "agencyDomain": "flyingcatmarketing.com",
+      "specialty": "B2B SaaS SEO & AI Search Agency",
+      "contactName": "Maeva Cifuentes",
+      "contactRole": "Founder & CEO",
+      "linkedinSearchUrl": "https://www.linkedin.com/search/results/people/?keywords=Maeva%20Cifuentes%20Flying%20Cat",
+      "publicContactChannel": "maeva@flyingcatmarketing.com",
+      "caseStudyClientDomain": "softr.io",
+      "caseStudyClientName": "Softr",
+      "liveCaseStudyUrl": "https://flyingcatmarketing.com/case-studies/softr/",
+      "status": "audited",
+      "auditedAt": "2026-11-30T21:04:57.634Z",
+      "auditSlug": "softr-io-0ua1"
+    },
+    {
+      "agencyName": "TripleDart",
+      "agencyDomain": "tripledart.com",
+      "specialty": "B2B SaaS SEO & AI Search Growth Agency",
+      "contactName": "Shiyam Sunder",
+      "contactRole": "Co-Founder & CEO",
+      "linkedinSearchUrl": "https://www.linkedin.com/search/results/people/?keywords=Shiyam%20Sunder%20TripleDart",
+      "publicContactChannel": "shiyam@tripledart.com",
+      "caseStudyClientDomain": "signeasy.com",
+      "caseStudyClientName": "Signeasy",
+      "liveCaseStudyUrl": "https://www.tripledart.com/case-studies/signeasy-ai-search",
+      "status": "audited",
+      "auditedAt": "2026-11-30T21:04:57.634Z",
+      "auditSlug": "signeasy-com-qwc0"
+    },
+    {
+      "agencyName": "MADX Digital",
+      "agencyDomain": "madx.digital",
+      "specialty": "B2B SaaS SEO & GEO Retainer Agency",
+      "contactName": "Toni Koraza",
+      "contactRole": "Co-Founder",
+      "linkedinSearchUrl": "https://www.linkedin.com/search/results/people/?keywords=Toni%20Koraza%20MADX%20Digital",
+      "publicContactChannel": "toni@madx.digital",
+      "caseStudyClientDomain": "postalytics.com",
+      "caseStudyClientName": "Postalytics",
+      "liveCaseStudyUrl": "https://www.madx.digital/case-studies/postalytics",
+      "status": "audited",
+      "auditedAt": "2026-11-30T21:04:57.634Z",
+      "auditSlug": "postalytics-com-7rer"
+    },
+    {
+      "agencyName": "Intergrowth",
+      "agencyDomain": "intergrowth.com",
+      "specialty": "SEO & Content Growth Retainer Agency",
+      "contactName": "Pat Ahern",
+      "contactRole": "Co-Founder & Managing Partner",
+      "linkedinSearchUrl": "https://www.linkedin.com/search/results/people/?keywords=Pat%20Ahern%20Intergrowth",
+      "publicContactChannel": "pat@intergrowth.com",
+      "caseStudyClientDomain": "apexskiboots.com",
+      "caseStudyClientName": "APEX Ski Boots",
+      "liveCaseStudyUrl": "https://intergrowth.com/case-studies/apex-ski-boots/",
+      "status": "audited",
+      "auditedAt": "2026-11-30T21:04:57.634Z",
+      "auditSlug": "apexskiboots-com-9yki"
+    },
+    {
+      "agencyName": "RevenueZen",
+      "agencyDomain": "revenuezen.com",
+      "specialty": "B2B SaaS Organic Pipeline & SEO Agency",
+      "contactName": "Rocky Pedden",
+      "contactRole": "CEO & Managing Partner",
+      "linkedinSearchUrl": "https://www.linkedin.com/search/results/people/?keywords=Rocky%20Pedden%20RevenueZen",
+      "publicContactChannel": "rocky@revenuezen.com",
+      "caseStudyClientDomain": "aircfo.com",
+      "caseStudyClientName": "airCFO",
+      "liveCaseStudyUrl": "https://revenuezen.com/case-studies/aircfo/",
+      "status": "audited",
+      "auditedAt": "2026-11-30T21:04:57.634Z",
+      "auditSlug": "aircfo-com-hslo"
     }
   ]
 }
