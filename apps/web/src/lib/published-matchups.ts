@@ -1209,6 +1209,48 @@ const RAW_CURATED_MATCHUPS: ReadonlyArray<Omit<CuratedMatchupSpec, 'slug'>> = [
     angle:
       'Fitness and studio booking market leader SSR copy extraction vs. Webflow AI crawler readiness.',
   },
+  {
+    cohort: 'BEHAVIORAL HEALTH & THERAPY EHR SAAS',
+    domainA: 'simplepractice.com',
+    domainB: 'therapynotes.com',
+    angle:
+      'Server-rendered outpatient EHR copy (993 words) vs. client-side JS shell (5 non-JS words) visible to AI crawlers.',
+  },
+  {
+    cohort: 'PRACTICE MANAGEMENT & TELEHEALTH SAAS',
+    domainA: 'simplepractice.com',
+    domainB: 'jane.app',
+    angle:
+      'Custom Next.js behavioral health SSR vs. WordPress Entity JSON-LD readiness for clinic operators.',
+  },
+  {
+    cohort: 'DENTAL PRACTICE MANAGEMENT SAAS',
+    domainA: 'curvehero.com',
+    domainB: 'dentrix.com',
+    angle:
+      'Full 3-pillar commercial JSON-LD graph (Entity + FAQPage + Offer) vs. missing schema pillars in dental EHR.',
+  },
+  {
+    cohort: 'DENTAL & PATIENT ENGAGEMENT SAAS',
+    domainA: 'curvehero.com',
+    domainB: 'getweave.com',
+    angle:
+      'Complete 3/3 dental JSON-LD readiness vs. patient communication Entity-only schema coverage.',
+  },
+  {
+    cohort: 'CHILDCARE & EARLY EDUCATION SAAS',
+    domainA: 'procareconnect.com',
+    domainB: 'brightwheel.com',
+    angle:
+      'WordPress /llms.txt + 2/3 JSON-LD pillars (+20 pt lead) vs. thin root text and missing retrieval files.',
+  },
+  {
+    cohort: 'HEALTHCARE EHR & CARE PLATFORM SAAS',
+    domainA: 'pointclickcare.com',
+    domainB: 'simplepractice.com',
+    angle:
+      'Post-acute care /llms.txt + 2,345 SSR words vs. outpatient practice management /llms.txt and schema gaps.',
+  },
 ];
 
 export interface ResolvedPublishedMatchup extends CuratedMatchupSpec {

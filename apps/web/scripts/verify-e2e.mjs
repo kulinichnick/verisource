@@ -5692,8 +5692,8 @@ async function run() {
     assert.equal(benchSumJsonRes.status, 200);
     const benchSumJson = await benchSumJsonRes.json();
     assert.equal(benchSumJson.ok, true);
-    assert.ok(benchSumJson.totalAuditedDomains >= 540);
-    assert.ok(benchSumJson.publishedMatchupsCount >= 169);
+    assert.ok(benchSumJson.totalAuditedDomains >= 550);
+    assert.ok(benchSumJson.publishedMatchupsCount >= 175);
 
     assert.equal(benchSumMdRes.status, 200);
     assert.ok(
@@ -5716,10 +5716,10 @@ async function run() {
       ).map((m) => m[1].toLowerCase())
     );
     assert.ok(
-      m119UniqueLinks.size >= 540,
-      `Expected /reports leaderboard to index >= 540 unique domains, got ${m119UniqueLinks.size}`
+      m119UniqueLinks.size >= 550,
+      `Expected /reports leaderboard to index >= 550 unique domains, got ${m119UniqueLinks.size}`
     );
-    console.log('✔ [109/114] M119–M157 Zero-Bounce Deliverability Guard, 169 /vs/[matchup] Pages & 540-Domain /reports Hub verified!');
+    console.log('✔ [109/114] M119–M161 Zero-Bounce Deliverability Guard, 175 /vs/[matchup] Pages & 550-Domain /reports Hub verified!');
 
     // 108. Search Console Canonical & Sitemap Hygiene Lock (Zero Root Canonical Bleed on /privacy, /terms, /login, /dashboard)
     const [gscHomeHtml, gscPrivacyHtml, gscTermsHtml, gscLoginHtml, gscDashHtml, gscSitemapXml] =
@@ -5952,12 +5952,12 @@ async function run() {
       'Expected landmark /vs/clickhouse-com-vs-motherduck-com matchup page to render HTTP 200'
     );
     assert.ok(
-      m135LlmsTxt.includes('540+ Audited Sites') &&
+      m135LlmsTxt.includes('550+ Audited Sites') &&
         m135LlmsTxt.includes('https://mcp.verisource.dev/oauth/mcp') &&
-        m135AgentsMd.includes('540+ Audited Sites') &&
+        m135AgentsMd.includes('550+ Audited Sites') &&
         m135AgentsMd.includes('https://mcp.verisource.dev/oauth/mcp') &&
         m135AgentsMd.includes('get_verified_pricing_and_offers'),
-      'Expected /llms.txt and /agents.md to publish 540+ count, /oauth/mcp, and Hosted Brand /mcp tools'
+      'Expected /llms.txt and /agents.md to publish 550+ count, /oauth/mcp, and Hosted Brand /mcp tools'
     );
 
     for (const [m135Label, m135Raw] of [

@@ -470,7 +470,7 @@ function buildDisclosedTechnicalReply(item, liveScan) {
     coreEvidence = `Ran a quick read-only HTTP check on ${liveScan.hostname} (${liveScan.visibilityScore}/100): ${botNote}, /llms.txt is ${liveScan.llmsTxtStatus}, /agents.md is ${liveScan.agentsMdStatus}, and ${pillars}/3 JSON-LD pillars (Entity, FAQPage, Offer) are live. Closing those missing machine-readable files first usually resolves citation misses faster than publishing extra blog posts.`;
   } else if (item.primaryTopic === 'ai_crawler_waf') {
     coreEvidence =
-      'Check CDN Bot Fight Mode and Verified Bot rules separately from /robots.txt. Across 530 live commercial domains we probed over HTTPS, over 10% returned HTTP 403 challenges to unverified cloud-IP bot User-Agents even when /robots.txt allowed GPTBot and PerplexityBot—make sure OpenAI and Perplexity published IP ranges are explicitly allowlisted in your WAF.';
+      'Check CDN Bot Fight Mode and Verified Bot rules separately from /robots.txt. Across 550 live commercial domains we probed over HTTPS, over 10% returned HTTP 403 challenges to unverified cloud-IP bot User-Agents even when /robots.txt allowed GPTBot and PerplexityBot—make sure OpenAI and Perplexity published IP ranges are explicitly allowlisted in your WAF.';
   } else if (item.primaryTopic === 'llms_agents_protocol') {
     coreEvidence =
       'Google ignores /llms.txt and answer engines weight server-rendered HTML plus Organization, FAQPage, and Offer JSON-LD far above static Markdown files. If you still publish /llms.txt for developer tools, serve it as text/plain (many SPA setups accidentally return HTTP 200 HTML soft-404s) after locking in non-JS copy and 3-pillar JSON-LD.';
@@ -485,7 +485,7 @@ function buildDisclosedTechnicalReply(item, liveScan) {
       'When ChatGPT or Perplexity quotes an old price or shipping threshold, it is usually pulling stale third-party directories because your own page lacks explicit Offer + FAQPage JSON-LD and a plain-text /agents.md rulebook. Publish an explicit pricing & exclusions block server-side, verify GPTBot gets HTTP 200, and ping Bing IndexNow so ChatGPT Search re-crawls within hours.';
   } else {
     coreEvidence =
-      'Across 500 commercial SaaS and DTC domains we probed over HTTPS, only 3.4% shipped all 3 JSON-LD pillars (Entity Identity, FAQPage, Offer pricing) and 10.6% silently blocked GPTBot or PerplexityBot at the CDN edge. Fixing crawler access and machine-readable pricing facts tends to move citation share faster than chasing volume keywords.';
+      'Across 550 commercial SaaS and DTC domains we probed over HTTPS, only 3.5% shipped all 3 JSON-LD pillars (Entity Identity, FAQPage, Offer pricing) and ~11% silently blocked GPTBot or PerplexityBot at the CDN edge. Fixing crawler access and machine-readable pricing facts tends to move citation share faster than chasing volume keywords.';
   }
 
   const disclosure =

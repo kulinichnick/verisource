@@ -1,8 +1,8 @@
 # MARKETPLACE_DISTRIBUTION_LEDGER.md — Zero-CAC High-DR Shelf & Directory Tracker
 
-**Updated:** `2026-11-19` · **Domain:** `https://verisource.dev` · **MCP:** `https://mcp.verisource.dev/mcp` · **OAuth 2.1:** `https://mcp.verisource.dev/oauth/mcp`
+**Updated:** `2026-12-03` · **Domain:** `https://verisource.dev` · **MCP:** `https://mcp.verisource.dev/mcp` · **OAuth 2.1:** `https://mcp.verisource.dev/oauth/mcp`
 
-> **Why this file matters:** Your `510` `/report/[domain]` pages and `154` `/vs/[matchup]` pages need high-authority (`DR 70–95`) external citations and native buyer shelves to rank on Google and get recommended by ChatGPT, Perplexity, and Gemini. Complete each `READY` shelf once; it compounds organically 24/7.
+> **Why this file matters:** Your `550` `/report/[domain]` pages and `175` `/vs/[matchup]` pages need high-authority (`DR 70–95`) external citations and native buyer shelves to rank on Google and get recommended by ChatGPT, Perplexity, and Gemini. Complete each `READY` shelf once; it compounds organically 24/7.
 
 ---
 
@@ -23,7 +23,7 @@
 | **8d** | **`TensorBlock/awesome-mcp-servers` (`tensorblock.co/mcp`)** | `MERGED INTO MAIN (2026-11-20)` | Merged https://github.com/TensorBlock/awesome-mcp-servers/pull/6464 (`docs/marketing-sales--crm.md`, live profile `https://tensorblock.co/mcp/servers/github-kulinichnick-verisource-1c221be4`). | Live! Zero further action needed. |
 | **8e** | **`YuzeHao2023/Awesome-MCP-Servers`** | `PR #951 OPEN (2026-11-20)` | Opened https://github.com/YuzeHao2023/Awesome-MCP-Servers/pull/951 (`Category: Marketing`, `https://mcp.verisource.dev/mcp`). | Waiting on maintainer merge (`1,093★`). |
 | **8f** | **`directory.llmstxt.cloud` & `DevHunt`** | `STAGED (1-CLICK TURNSTILE / GITHUB LOGIN)` | `directory.llmstxt.cloud/submit` form 100% pre-filled on Free Standard tier (paused at Turnstile); `devhunt.org/login?next=submit` ready for GitHub sign-in. | Click Turnstile + **Join waitlist** on `directory.llmstxt.cloud`; click **Continue with Github** on `DevHunt`. |
-| **8g** | **npm Registry (`@verisource/cli`)** | `LIVE & SMOKE-VERIFIED (v1.0.0 · 2026-11-20)` | Published `@verisource/cli@1.0.0` (`162.0 kB`, 20 files, standalone bundle) under npm account `verisource` (`https://www.npmjs.com/package/@verisource/cli`); `npx --yes @verisource/cli scan verisource.dev` verified `HTTP 200` / `exit 0`. | Ready for Tue Nov 24 Show HN launch (`8:00–9:00 AM ET`). |
+| **8g** | **npm Registry (`@verisource/cli`)** | `LIVE & SMOKE-VERIFIED (377 DL · 2026-12-03)` | Published `@verisource/cli@1.0.0` (`162.0 kB`, 20 files, standalone bundle) under npm account `verisource` (`https://www.npmjs.com/package/@verisource/cli`); `377` downloads recorded (`Nov 3 – Dec 2`). | Ready for Tue Dec 8 Show HN launch (`8:00–9:00 AM ET`). |
 
 ---
 
@@ -33,7 +33,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **9** | **Chrome Web Store** | `LIVE (v1.0.1 APPROVED & PUBLIC · 2026-11-23)` | `v1.0.1` approved by Google Chrome Web Store review and live publicly at https://chromewebstore.google.com/detail/hkkihmaeffcpapckhiciaaadbanbjddb (`HTTP 200`, `"1.0.1"`, Step 02/03 paywall + active-tab sync + clean Yellow-Argon listing). | Live! Share store link in Show HN replies & subscriber onboarding. |
 | **10** | **Microsoft Edge Add-ons** | `READY (0 CODE)` | Exact same `verisource-chrome-mv3-v1.0.1.zip` | Upload at https://partner.microsoft.com/dashboard/microsoftedge. |
-| **11** | **WordPress.org Plugin Directory** | `v1.0.1 PACKAGED & REPLY DRAFTED (2026-11-30)` | Built `verisource-ai-facts-geo-connector-wp-v1.0.1.zip` (`6,534` B, `10.0/10` readme, `Contributors: kulinichnick`, `JSON_HEX_TAG` + `wp_print_inline_script_tag`, `wp_enqueue_scripts`, 3-pillar auditor + local W3C `WebMCP`) and staged Gmail reply draft (`r-262341459559452336`). | 1) Add Cloudflare DNS TXT `@` = `wordpressorg-kulinichnick-verification` on `verisource.dev`; 2) Upload `v1.0.1` `.zip` at `wordpress.org/plugins/developers/add/`; 3) Click Send on Gmail draft. |
+| **11** | **WordPress.org Plugin Directory** | `DNS TXT MISSING ON LIVE DNS (RE-CHECKED 2026-12-03)` | Built `verisource-ai-facts-geo-connector-wp-v1.0.1.zip` (`6,534` B, `10.0/10` readme, `Contributors: kulinichnick`, `JSON_HEX_TAG` + `wp_print_inline_script_tag`, `wp_enqueue_scripts`, 3-pillar auditor + local W3C `WebMCP`) and replied on `kulinichnick@gmail.com` (`Dec 2`). **Alert:** `dns.google/resolve?name=verisource.dev&type=TXT` does not show `wordpressorg-kulinichnick-verification`. | 1) Re-add Cloudflare DNS TXT `@` = `wordpressorg-kulinichnick-verification` on `verisource.dev`; 2) Verify on `dns.google`; 3) Upload `v1.0.1` `.zip` if not yet uploaded and reply on thread. |
 | **12** | **Shopify App Store** | `PHASE 2 (BRIDGE READY)` | `/connectors` Shopify OS 2.0 theme snippet + `/api/ucp/mcp` probe | Package lightweight free AI Readiness + `/agents.md` helper app. |
 
 ---

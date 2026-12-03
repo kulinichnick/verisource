@@ -13,7 +13,7 @@ $DnsTxtToken = "wordpressorg-kulinichnick-verification"
 
 Write-Host ""
 Write-Host "==================================================================" -ForegroundColor Cyan
-Write-Host "  VERISOURCE DESKTOP LAUNCH PAD (M160 · 50/50 AGENCIES + 540 REPORTS)" -ForegroundColor Cyan
+Write-Host "  VERISOURCE DESKTOP LAUNCH PAD (M161 · 50/50 AGENCIES + 550 REPORTS)" -ForegroundColor Cyan
 Write-Host "==================================================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -53,8 +53,8 @@ if (-not $SkipBrowser) {
 
   Write-Host ""
   Write-Host "Next 90-second checklist:" -ForegroundColor Cyan
-  Write-Host "  1. Cloudflare tab: Add TXT @ = wordpressorg-kulinichnick-verification (already in Ctrl+V)."
-  Write-Host "  2. WordPress.org tab: Drag highlighted verisource-ai-facts-geo-connector-wp-v1.0.1.zip -> Upload, then hit Send on the staged Gmail draft in kulinichnick@gmail.com."
+  Write-Host "  1. Cloudflare tab: Add TXT @ = wordpressorg-kulinichnick-verification (already in Ctrl+V) and confirm on https://dns.google/query?name=verisource.dev&rr_type=TXT."
+  Write-Host "  2. WordPress.org tab: Confirm verisource-ai-facts-geo-connector-wp-v1.0.1.zip is uploaded, then reply to plugins@wordpress.org in kulinichnick@gmail.com once dns.google shows the TXT."
   Write-Host "  3. GitHub PR #5315 tab: Comment that Glama connector dev.verisource/mcp is live with A/A/A Security, License, and Quality scores + badge in README.md."
   Write-Host "  4. Open growth_ops/queue/TODAY_ACTION_DASHBOARD.md for your 50/50 verified SEO/GEO agency LinkedIn notes (2/day) + 8 warm multi-open follow-ups."
   Write-Host "  5. Once Vercel finishes deploying (~60s), ping IndexNow: node scripts/growth_workflows/ops-gsc-heal.mjs --ping-indexnow"

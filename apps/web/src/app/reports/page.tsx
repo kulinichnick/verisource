@@ -7,9 +7,9 @@ import { getPublishedDomainScorecards } from '../../lib/published-reports';
 
 export const metadata: Metadata = {
   title:
-    'Live AI Search & Protocol Readiness Leaderboard (110+ Audited Domains) | Verisource',
+    'Live AI Search & Protocol Readiness Leaderboard (550+ Audited Domains) | Verisource',
   description:
-    'Filter, sort, and compare live HTTP AI search readiness scorecards across 110+ B2B SaaS, AI infrastructure, Headless Next.js, and Shopify OS 2.0 domains.',
+    'Filter, sort, and compare live HTTP AI search readiness scorecards across 550+ B2B SaaS, AI infrastructure, Headless Next.js, and Shopify OS 2.0 domains.',
   alternates: {
     canonical: 'https://verisource.dev/reports',
   },

@@ -694,6 +694,23 @@ async function runRetentionWatchdogAndLedger(nowIso) {
   const m6Pct = Math.min(100, (Math.max(0, netProfitSde) / 2465) * 100);
   const m12Pct = Math.min(100, (Math.max(0, netProfitSde) / 7186) * 100);
 
+  const reportsCount = (() => {
+    try {
+      const p = path.join(MONOREPO_ROOT, 'apps/web/src/data/published-reports.json');
+      return JSON.parse(fs.readFileSync(p, 'utf8')).reports?.length ?? 550;
+    } catch {
+      return 550;
+    }
+  })();
+  const matchupsCount = (() => {
+    try {
+      const p = path.join(MONOREPO_ROOT, 'apps/web/src/lib/published-matchups.ts');
+      return (fs.readFileSync(p, 'utf8').match(/domainA:\s*'/g) ?? []).length || 175;
+    } catch {
+      return 175;
+    }
+  })();
+
   const ledgerMd = [
     `# MONTHLY_PNL_AND_VALUATION.md — Institutional M&A & Micro-PE Diligence Ledger`,
     ``,
@@ -744,7 +761,7 @@ async function runRetentionWatchdogAndLedger(nowIso) {
     `## 5. 45-Day Pure-GTM Validation Gate (\`Nov 30, 2026 -> Jan 15, 2027\`)`,
     `- **Product Surface Feature Freeze:** Active across \`apps/web\`, \`apps/mcp-worker\`, \`apps/extension\`, \`packages/cli\`, and \`packages/core-geo\` until first recurring revenue lands.`,
     `- **Jan 15, 2027 Go / No-Go Threshold:** \`>= 3\` recurring paid subscriptions (\`$49\`/\`$99\`/\`$249\`) **OR** \`>= 1\` \`$249/mo\` Agency White-Label subscription + \`>= 5\` paid \`$19\` Audit Passes.`,
-    `- **Stocked Outbound & Organic Inventory:** \`50/50\` verified boutique agency briefs (\`/audit/[slug]\`), \`540\` public \`/report/[domain]\` scorecards, and \`169\` \`/vs/[matchup]\` rival comparison pages.`,
+    `- **Stocked Outbound & Organic Inventory:** \`50/50\` verified boutique agency briefs (\`/audit/[slug]\`), \`${reportsCount}\` public \`/report/[domain]\` scorecards, and \`${matchupsCount}\` \`/vs/[matchup]\` rival comparison pages.`,
     ``,
   ].join('\n');
 
