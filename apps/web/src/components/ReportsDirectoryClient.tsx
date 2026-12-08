@@ -5,6 +5,23 @@ import React, { useMemo, useState } from 'react';
 import { StatusBadge } from '@verisource/ui';
 import type { PublishedDomainScorecard } from '../lib/published-reports';
 
+const PAGE_SIZE = 50;
+
+export type DirectoryScorecardRow = Pick<
+  PublishedDomainScorecard,
+  | 'domain'
+  | 'brandName'
+  | 'vertical'
+  | 'detectedPlatform'
+  | 'detectedPlatformLabel'
+  | 'readinessScore'
+  | 'llmsTxtStatus'
+  | 'agentsMdStatus'
+  | 'jsonLdPillarsPassed'
+  | 'topGapSummary'
+  | 'robotsAiBotStatus'
+>;
+
 type DirectoryFilterId =
   | 'all'
   | 'top_ready'
@@ -17,7 +34,7 @@ type DirectoryFilterId =
 
 type DirectorySortId = 'score_desc' | 'score_asc' | 'domain_asc';
 
-function isBotsAllowed(item: PublishedDomainScorecard): boolean {
+function isBotsAllowed(item: DirectoryScorecardRow): boolean {
   return (
     item.robotsAiBotStatus.GPTBot &&
     item.robotsAiBotStatus.PerplexityBot &&
@@ -28,11 +45,12 @@ function isBotsAllowed(item: PublishedDomainScorecard): boolean {
 export function ReportsDirectoryClient({
   reports,
 }: {
-  reports: PublishedDomainScorecard[];
+  reports: DirectoryScorecardRow[];
 }): React.ReactElement {
   const [query, setQuery] = useState<string>('');
   const [filter, setFilter] = useState<DirectoryFilterId>('all');
   const [sortBy, setSortBy] = useState<DirectorySortId>('score_desc');
+  const [page, setPage] = useState<number>(1);
   const [compareSelection, setCompareSelection] = useState<string[]>([]);
 
   const counts = useMemo(() => {
@@ -105,6 +123,16 @@ export function ReportsDirectoryClient({
     }
     return sorted;
   }, [reports, query, filter, sortBy]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredAndSortedReports.length / PAGE_SIZE)
+  );
+  const currentPage = Math.min(page, totalPages);
+  const paginatedReports = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filteredAndSortedReports.slice(start, start + PAGE_SIZE);
+  }, [filteredAndSortedReports, currentPage]);
 
   const cohortMean = useMemo(() => {
     if (filteredAndSortedReports.length === 0) return null;
@@ -236,7 +264,10 @@ export function ReportsDirectoryClient({
               type="button"
               className="vs-pill-btn vs-pill-btn-sm"
               data-active={filter === opt.id ? 'true' : 'false'}
-              onClick={() => setFilter(opt.id)}
+              onClick={() => {
+                setFilter(opt.id);
+                setPage(1);
+              }}
             >
               {opt.label}
             </button>
@@ -278,7 +309,10 @@ export function ReportsDirectoryClient({
                 type="button"
                 className="vs-pill-btn vs-pill-btn-sm"
                 data-active={sortBy === s.id ? 'true' : 'false'}
-                onClick={() => setSortBy(s.id)}
+                onClick={() => {
+                  setSortBy(s.id);
+                  setPage(1);
+                }}
               >
                 {s.label}
               </button>
@@ -301,7 +335,10 @@ export function ReportsDirectoryClient({
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
             placeholder="Filter by domain, stack, or gap (e.g. perplexity.ai, Shopify)..."
             aria-label="Filter domain scorecards"
             className="vs-input"
@@ -333,7 +370,8 @@ export function ReportsDirectoryClient({
               </tr>
             </thead>
             <tbody>
-              {filteredAndSortedReports.map((item, idx) => {
+              {paginatedReports.map((item, idx) => {
+                const rankNumber = (currentPage - 1) * PAGE_SIZE + idx + 1;
                 const botsOk = isBotsAllowed(item);
                 const isSelected = compareSelection.includes(item.domain);
                 return (
@@ -346,7 +384,7 @@ export function ReportsDirectoryClient({
                         fontWeight: 600,
                       }}
                     >
-                      #{idx + 1}
+                      #{rankNumber}
                     </td>
                     <td>
                       <div style={{ fontWeight: 700, color: 'var(--vs-ink)' }}>
@@ -468,6 +506,56 @@ export function ReportsDirectoryClient({
             </tbody>
           </table>
         </div>
+
+        {filteredAndSortedReports.length > PAGE_SIZE ? (
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+              paddingTop: '10px',
+              borderTop: '1px solid var(--vs-border)',
+            }}
+          >
+            <div
+              className="vs-mono"
+              style={{ fontSize: '12px', color: 'var(--vs-ink-secondary)' }}
+            >
+              {`Showing ${(currentPage - 1) * PAGE_SIZE + 1}–${Math.min(
+                currentPage * PAGE_SIZE,
+                filteredAndSortedReports.length
+              )} of ${filteredAndSortedReports.length}`}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="vs-btn vs-btn-secondary"
+                style={{ padding: '6px 12px', fontSize: '12px' }}
+              >
+                ← Previous
+              </button>
+              <span
+                className="vs-mono"
+                style={{ fontSize: '12px', color: 'var(--vs-ink)' }}
+              >
+                {`Page ${currentPage} of ${totalPages}`}
+              </span>
+              <button
+                type="button"
+                disabled={currentPage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="vs-btn vs-btn-secondary"
+                style={{ padding: '6px 12px', fontSize: '12px' }}
+              >
+                Next →
+              </button>
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );

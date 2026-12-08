@@ -318,6 +318,8 @@ export function DashboardConsoleClient(props: {
     useState<ReadinessScanSummary | null>(null);
   const [gatePromptEnv, setGatePromptEnv] =
     useState<RecommendedRemediationEnv>('coding_agent');
+  const [copiedGateStarterJsonLd, setCopiedGateStarterJsonLd] =
+    useState(false);
   const gateAutoScannedRef = useRef(false);
 
   // Tab 3 Buyer Prompt tracking state
@@ -3664,6 +3666,93 @@ export function DashboardConsoleClient(props: {
                             ))}
                         </div>
                       </div>
+
+                      {(() => {
+                        const starterGraph = {
+                          '@context': 'https://schema.org',
+                          '@graph': [
+                            {
+                              '@type': 'Organization',
+                              name: gatePreviewResult.brandName,
+                              url: `https://${gatePreviewResult.hostname}`,
+                            },
+                            {
+                              '@type': 'WebSite',
+                              name: gatePreviewResult.brandName,
+                              url: `https://${gatePreviewResult.hostname}`,
+                            },
+                          ],
+                        };
+                        const starterSnippet = `<script type="application/ld+json">\n${JSON.stringify(
+                          starterGraph,
+                          null,
+                          2
+                        ).replace(/</g, '\\u003c')}\n</script>`;
+                        return (
+                          <details
+                            className="vs-disclosure"
+                            style={{
+                              marginBottom: '10px',
+                              background: 'var(--vs-surface)',
+                            }}
+                          >
+                            <summary className="vs-disclosure-summary">
+                              <div>
+                                <strong style={{ fontSize: '12.5px', display: 'block' }}>
+                                  Free Starter Fix: Copy Your Validated Organization + WebSite JSON-LD
+                                </strong>
+                                <span
+                                  style={{
+                                    fontSize: '11.5px',
+                                    color: 'var(--vs-ink-secondary)',
+                                  }}
+                                >
+                                  Paste into your site &lt;head&gt;. Upgrade for FAQPage, Offer pricing, /llms.txt, and /agents.md.
+                                </span>
+                              </div>
+                              <span className="vs-disclosure-pill">Free Fix</span>
+                            </summary>
+                            <div className="vs-disclosure-body">
+                              <pre
+                                className="vs-code-block"
+                                style={{
+                                  padding: '10px 12px',
+                                  fontSize: '11px',
+                                  whiteSpace: 'pre-wrap',
+                                  overflowWrap: 'anywhere',
+                                  marginBottom: '8px',
+                                }}
+                              >
+                                <code>{starterSnippet}</code>
+                              </pre>
+                              <button
+                                type="button"
+                                className="vs-btn vs-btn-secondary"
+                                style={{ padding: '6px 12px', fontSize: '11.5px' }}
+                                onClick={() => {
+                                  if (
+                                    typeof navigator !== 'undefined' &&
+                                    navigator.clipboard?.writeText
+                                  ) {
+                                    void navigator.clipboard.writeText(
+                                      starterSnippet
+                                    );
+                                  }
+                                  setCopiedGateStarterJsonLd(true);
+                                  setTimeout(
+                                    () => setCopiedGateStarterJsonLd(false),
+                                    2200
+                                  );
+                                }}
+                              >
+                                {copiedGateStarterJsonLd
+                                  ? '✓ Starter JSON-LD Copied'
+                                  : 'Copy Free Starter JSON-LD'}
+                              </button>
+                            </div>
+                          </details>
+                        );
+                      })()}
 
                       <div
                         style={{

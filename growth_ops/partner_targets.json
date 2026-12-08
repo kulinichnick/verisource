@@ -69,13 +69,14 @@
       "domain": "practicalecommerce.com",
       "vertical": "shopify",
       "channelType": "E-Commerce Practitioner Publication",
-      "status": "queued",
+      "status": "sent",
       "contactEmail": "community@practicalecommerce.com",
       "contactUrl": "https://www.practicalecommerce.com/contact",
-      "sentAt": null,
+      "sentAt": "2026-12-03T21:10:47.000Z",
       "mxHost": "aspmx.l.google.com",
       "deliveryChannel": "email_verified",
-      "verifiedAt": "2026-11-19T20:40:13.109Z"
+      "verifiedAt": "2026-11-19T20:40:13.109Z",
+      "gmailMessageId": "1a23dbed643a5167"
     },
     {
       "name": "Flow Ninja",
@@ -165,5 +166,5 @@
       "sentAt": null
     }
   ],
-  "updatedAt": "2026-11-19T20:40:13.109Z"
+  "updatedAt": "2026-12-07T22:49:45.124Z"
 }

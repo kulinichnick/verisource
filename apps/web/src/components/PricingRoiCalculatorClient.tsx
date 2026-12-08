@@ -325,6 +325,15 @@ export function PricingRoiCalculatorClient(props: {
             : `Activate Plan ($${projection.planMonthlyCostUsd}/mo) →`}
         </a>
       </div>
+      <div
+        style={{
+          fontSize: '11.5px',
+          color: 'var(--vs-ink-muted)',
+          lineHeight: 1.45,
+        }}
+      >
+        Illustrative payback estimate using published AI-referral conversion ranges—adjust sliders to match your store or agency retainer economics.
+      </div>
       </div>
     </div>
   );

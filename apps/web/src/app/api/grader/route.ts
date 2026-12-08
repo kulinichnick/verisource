@@ -86,6 +86,17 @@ export async function POST(request: Request): Promise<NextResponse> {
       data: summary,
     });
 
+    console.info(
+      JSON.stringify({
+        event: 'verisource_grader_scan',
+        hostname: summary.hostname,
+        visibilityScore: summary.visibilityScore,
+        detectedPlatform: summary.detectedPlatform,
+        brandMentioned: summary.samplePromptResult.brandMentioned,
+        cached: false,
+      })
+    );
+
     return NextResponse.json(
       { ...summary, cached24h: false },
       { headers: CORS_HEADERS }

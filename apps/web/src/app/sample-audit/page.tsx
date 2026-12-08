@@ -7,7 +7,6 @@ import {
 } from '@verisource/core-geo';
 import { CodeArtifactCard, StatusBadge } from '@verisource/ui';
 import { SampleAuditCohortClient } from '../../components/SampleAuditCohortClient';
-import { getServiceSupabaseClient } from '../../lib/data-store';
 
 export const dynamic = 'force-dynamic';
 
@@ -171,28 +170,7 @@ const FALLBACK_COHORT_REPORTS: AgencyPitchReportRow[] = [
 ];
 
 export default async function SampleAuditShowcasePage(): Promise<React.ReactElement> {
-  let liveCohortReports: AgencyPitchReportRow[] = [];
-  const supabase = getServiceSupabaseClient();
-  if (supabase) {
-    const { data } = await supabase
-      .from('agency_pitch_reports')
-      .select('*')
-      .eq('agency_brand_name_snapshot', 'Verisource GEO Advisory')
-      .order('created_at', { ascending: false })
-      .limit(24);
-    if (data && data.length > 0) {
-      liveCohortReports = (data as AgencyPitchReportRow[]).filter(
-        (r) =>
-          !/aurearoasters|mosaicroasters/i.test(
-            `${r.prospect_domain} ${r.prospect_brand_name}`
-          )
-      );
-    }
-  }
-
-  if (liveCohortReports.length === 0) {
-    liveCohortReports = FALLBACK_COHORT_REPORTS;
-  }
+  const liveCohortReports: AgencyPitchReportRow[] = FALLBACK_COHORT_REPORTS;
 
   const featuredReport = liveCohortReports[0] ?? FALLBACK_COHORT_REPORTS[0]!;
   const sampleOutreach = buildAgencyColdOutreachNote(

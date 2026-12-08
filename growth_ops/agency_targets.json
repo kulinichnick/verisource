@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-11-30T23:33:13.420Z",
+  "updatedAt": "2026-12-08T21:09:10.464Z",
   "batchSizeDefault": 2,
   "agencies": [
     {
@@ -1727,9 +1727,16 @@
       "caseStudyClientDomain": "document360.com",
       "caseStudyClientName": "Document360",
       "liveCaseStudyUrl": "https://growfusely.com/case-studies/",
-      "status": "audited",
+      "status": "sent",
       "auditedAt": "2026-11-30T20:51:45.132Z",
-      "auditSlug": "document360-com-zh93"
+      "auditSlug": "document360-com-zh93",
+      "sentAt": "2026-12-03T21:10:51.000Z",
+      "emailSentAt": "2026-12-03T21:10:51.000Z",
+      "gmailMessageId": "1a23dbee6866ded0",
+      "channelsSent": [
+        "email_gmail"
+      ],
+      "followUpDueDate": "2026-12-09"
     },
     {
       "agencyName": "Ten Speed",
@@ -1742,9 +1749,13 @@
       "caseStudyClientDomain": "workvivo.com",
       "caseStudyClientName": "Workvivo",
       "liveCaseStudyUrl": "https://www.tenspeed.io/case-studies",
-      "status": "audited",
+      "status": "sent",
       "auditedAt": "2026-11-30T20:51:45.132Z",
-      "auditSlug": "workvivo-com-6r2h"
+      "auditSlug": "workvivo-com-6r2h",
+      "emailSentAt": "2026-12-07T22:55:50.000Z",
+      "channelsSent": [
+        "email_gmail"
+      ]
     },
     {
       "agencyName": "Skale",
@@ -1757,9 +1768,13 @@
       "caseStudyClientDomain": "slite.com",
       "caseStudyClientName": "Slite",
       "liveCaseStudyUrl": "https://skale.so/",
-      "status": "audited",
+      "status": "sent",
       "auditedAt": "2026-11-30T20:51:45.132Z",
-      "auditSlug": "slite-com-ybgl"
+      "auditSlug": "slite-com-ybgl",
+      "emailSentAt": "2026-12-07T22:55:50.000Z",
+      "channelsSent": [
+        "email_gmail"
+      ]
     },
     {
       "agencyName": "Statement (IDHL)",
@@ -1772,9 +1787,13 @@
       "caseStudyClientDomain": "radley.co.uk",
       "caseStudyClientName": "Radley London",
       "liveCaseStudyUrl": "https://www.statementagency.com/work/radley",
-      "status": "audited",
+      "status": "sent",
       "auditedAt": "2026-11-30T20:51:45.132Z",
-      "auditSlug": "radley-co-uk-k73f"
+      "auditSlug": "radley-co-uk-k73f",
+      "emailSentAt": "2026-12-07T22:55:50.000Z",
+      "channelsSent": [
+        "email_gmail"
+      ]
     },
     {
       "agencyName": "Victorious",
@@ -1802,9 +1821,16 @@
       "caseStudyClientDomain": "softr.io",
       "caseStudyClientName": "Softr",
       "liveCaseStudyUrl": "https://flyingcatmarketing.com/case-studies/softr/",
-      "status": "audited",
+      "status": "sent",
       "auditedAt": "2026-11-30T21:04:57.634Z",
-      "auditSlug": "softr-io-0ua1"
+      "auditSlug": "softr-io-0ua1",
+      "sentAt": "2026-12-03T21:10:39.000Z",
+      "emailSentAt": "2026-12-03T21:10:39.000Z",
+      "gmailMessageId": "1a23dbeb7950a097",
+      "channelsSent": [
+        "email_gmail"
+      ],
+      "followUpDueDate": "2026-12-09"
     },
     {
       "agencyName": "TripleDart",
@@ -1817,9 +1843,16 @@
       "caseStudyClientDomain": "signeasy.com",
       "caseStudyClientName": "Signeasy",
       "liveCaseStudyUrl": "https://www.tripledart.com/case-studies/signeasy-ai-search",
-      "status": "audited",
+      "status": "sent",
       "auditedAt": "2026-11-30T21:04:57.634Z",
-      "auditSlug": "signeasy-com-qwc0"
+      "auditSlug": "signeasy-com-qwc0",
+      "sentAt": "2026-12-03T21:10:45.000Z",
+      "emailSentAt": "2026-12-03T21:10:45.000Z",
+      "gmailMessageId": "1a23dbecdd73e95d",
+      "channelsSent": [
+        "email_gmail"
+      ],
+      "followUpDueDate": "2026-12-09"
     },
     {
       "agencyName": "MADX Digital",
@@ -1832,9 +1865,16 @@
       "caseStudyClientDomain": "postalytics.com",
       "caseStudyClientName": "Postalytics",
       "liveCaseStudyUrl": "https://www.madx.digital/case-studies/postalytics",
-      "status": "audited",
+      "status": "sent",
       "auditedAt": "2026-11-30T21:04:57.634Z",
-      "auditSlug": "postalytics-com-7rer"
+      "auditSlug": "postalytics-com-7rer",
+      "sentAt": "2026-12-03T21:10:42.000Z",
+      "emailSentAt": "2026-12-03T21:10:42.000Z",
+      "gmailMessageId": "1a23dbec3b81e13a",
+      "channelsSent": [
+        "email_gmail"
+      ],
+      "followUpDueDate": "2026-12-09"
     },
     {
       "agencyName": "Intergrowth",
@@ -1847,9 +1887,13 @@
       "caseStudyClientDomain": "apexskiboots.com",
       "caseStudyClientName": "APEX Ski Boots",
       "liveCaseStudyUrl": "https://intergrowth.com/case-studies/apex-ski-boots/",
-      "status": "audited",
+      "status": "sent",
       "auditedAt": "2026-11-30T21:04:57.634Z",
-      "auditSlug": "apexskiboots-com-9yki"
+      "auditSlug": "apexskiboots-com-9yki",
+      "emailSentAt": "2026-12-07T22:55:50.000Z",
+      "channelsSent": [
+        "email_gmail"
+      ]
     },
     {
       "agencyName": "RevenueZen",
@@ -1862,9 +1906,13 @@
       "caseStudyClientDomain": "aircfo.com",
       "caseStudyClientName": "airCFO",
       "liveCaseStudyUrl": "https://revenuezen.com/case-studies/aircfo/",
-      "status": "audited",
+      "status": "sent",
       "auditedAt": "2026-11-30T21:04:57.634Z",
-      "auditSlug": "aircfo-com-hslo"
+      "auditSlug": "aircfo-com-hslo",
+      "emailSentAt": "2026-12-07T22:55:50.000Z",
+      "channelsSent": [
+        "email_gmail"
+      ]
     },
     {
       "agencyName": "Foundation Inc",

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import Link from 'next/link';
 import React from 'react';
+import { Analytics } from '@vercel/analytics/next';
 import { VerisourceStyleTag } from '@verisource/ui';
 import { AffiliateRefTrackerClient } from '../components/AffiliateRefTrackerClient';
 import { SiteHeaderClient } from '../components/SiteHeaderClient';
@@ -138,37 +139,6 @@ const SOFTWARE_JSON_LD = {
   ],
 };
 
-const FAQ_JSON_LD = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: 'How does Verisource audit AI visibility and brand hallucinations?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Verisource probes /robots.txt, edge WAF rules for GPTBot, OAI-SearchBot, PerplexityBot, and ClaudeBot, /llms.txt, /agents.md, and Shopify /api/ucp/mcp endpoints, then compares ChatGPT, Gemini, and Perplexity responses against your verified Brand Truth Sheet.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'How do AI coding and research agents connect to the Verisource MCP server?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Point any MCP TypeScript SDK v2 compatible client (Claude Desktop, Cursor, or Antigravity) to https://mcp.verisource.dev/mcp over stateless Streamable HTTP. Free readiness scans require no key; paid tools accept a SHA-256 vs_live_ Bearer token or OAuth 2.0 JWT.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'How do the 7-day free trial and $19 One-Time Audit Pass work?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'First-time monthly subscribers on Starter ($49/mo) and Pro + MCP ($99/mo) start with a 7-day free trial ($0.00 due today; cancel in 1 click anytime inside Stripe Billing Portal before Day 7). Buyers who prefer zero recurring subscription can buy the $19 One-Time Audit Pass, which also credits $19.00 off Month 1 if upgraded within 7 days.',
-      },
-    },
-  ],
-};
-
 export default function RootLayout({
   children,
 }: {
@@ -213,16 +183,13 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(SOFTWARE_JSON_LD) }}
         />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
-        />
       </head>
       <body>
         <AffiliateRefTrackerClient />
         <SiteHeaderClient />
 
         <main>{children}</main>
+        <Analytics />
 
         <footer
           className="vs-site-chrome"

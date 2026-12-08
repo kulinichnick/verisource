@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import React from 'react';
 import { buildWhiteLabelExecutiveBriefMarkdown } from '@verisource/core-geo';
@@ -72,6 +71,7 @@ export default async function AgencyPitchReportPage({
     : '#0A0E17';
   const rawCta = report.agency_cta_url?.trim() ?? '';
   const ctaUrl = /^https?:\/\//i.test(rawCta) ? rawCta : '/pricing';
+  const isAgencySandboxCta = /\/agencies(?:#sandbox)?/i.test(ctaUrl);
   const rawLogo = report.agency_logo_url?.trim() ?? '';
   const logoUrl = /^https?:\/\//i.test(rawLogo) ? rawLogo : null;
   const execBrief = buildWhiteLabelExecutiveBriefMarkdown(report);
@@ -146,7 +146,9 @@ export default async function AgencyPitchReportPage({
             href={ctaUrl}
             brandColor={brandColor}
           >
-            Book 15-Min Fix Review with {agencyName} →
+            {isVerisourceDirect && isAgencySandboxCta
+              ? 'Brand This Audit with Your Agency Logo →'
+              : `Book 15-Min Fix Review with ${agencyName} →`}
           </TrackedAuditCtaLink>
         </div>
       </div>
@@ -662,14 +664,18 @@ export default async function AgencyPitchReportPage({
       >
         <div>
           <div style={{ fontWeight: 600, fontSize: '15px' }}>
-            {isVerisourceDirect
-              ? `Fix ${report.prospect_brand_name} in minutes—no coding required`
-              : `Want these verified website fixes published for ${report.prospect_brand_name}?`}
+            {isVerisourceDirect && isAgencySandboxCta
+              ? `Deliver this white-label brief for ${report.prospect_brand_name} under your agency's logo`
+              : isVerisourceDirect
+                ? `Fix ${report.prospect_brand_name} in minutes—no coding required`
+                : `Want these verified website fixes published for ${report.prospect_brand_name}?`}
           </div>
           <div style={{ fontSize: '13px', color: 'var(--vs-ink-secondary)' }}>
-            {isVerisourceDirect
-              ? 'Copy 1 ready-made Verisource prompt into ChatGPT, Claude, Antigravity, Cursor, or your website builder to apply every fix above.'
-              : `${agencyName} has already prepared the verified implementation package for your site.`}
+            {isVerisourceDirect && isAgencySandboxCta
+              ? 'Test your own agency logo, brand color, and booking link live in 60 seconds—zero call required.'
+              : isVerisourceDirect
+                ? 'Copy 1 ready-made Verisource prompt into ChatGPT, Claude, Antigravity, Cursor, or your website builder to apply every fix above.'
+                : `${agencyName} has already prepared the verified implementation package for your site.`}
           </div>
         </div>
         <div
@@ -681,7 +687,9 @@ export default async function AgencyPitchReportPage({
             href={ctaUrl}
             brandColor={brandColor}
           >
-            Schedule Implementation Call
+            {isVerisourceDirect && isAgencySandboxCta
+              ? 'Open White-Label Agency Sandbox →'
+              : 'Schedule Implementation Call'}
           </TrackedAuditCtaLink>
           {isVerisourceDirect ? (
             <>
@@ -701,9 +709,6 @@ export default async function AgencyPitchReportPage({
               >
                 Self-Serve Fix Pack ($19) →
               </a>
-              <Link href="/#grader" className="vs-btn vs-btn-secondary">
-                Scan Another Website
-              </Link>
             </>
           ) : (
             <PrintAuditBriefButton slug={slug} />

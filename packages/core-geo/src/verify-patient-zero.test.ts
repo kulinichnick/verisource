@@ -106,6 +106,7 @@ import {
   generateDefaultPromptsForDomain,
   generateMcpApiKey,
   generateSuggestedBuyerPrompts,
+  generateUnbrandedDiscoveryPrompt,
   getAllCmsStarterTemplates,
   getCmsStarterTemplate,
   getWebsitePlatformMeta,
@@ -5287,4 +5288,87 @@ test('M159 Trust, OTP Auth & WordPress v1.0.1 Review Hardening', () => {
   assert.ok(wp.phpSource.includes('wp_add_inline_script'));
   assert.ok(wp.phpSource.includes('navigator.modelContext'));
   assert.ok(!wp.phpSource.includes('echo \'<script'));
+});
+
+test('M163 Unbranded discovery prompt, slogan-verb guard, and placeholder rival filter work cleanly', () => {
+  assert.equal(
+    extractCleanCategoryTopic(
+      'Empower your people, unlock knowledge, and deepen connections',
+      'Workvivo'
+    ),
+    ''
+  );
+  assert.equal(
+    extractCleanCategoryTopic('Crystal Lake Pictures', 'Crystal Lake Pictures'),
+    ''
+  );
+
+  const workvivoPrompt = generateUnbrandedDiscoveryPrompt(
+    normalizePublicDomain('workvivo.com'),
+    'Workvivo',
+    'Empower your people, unlock knowledge, and deepen connections',
+    false
+  );
+  assert.ok(!/workvivo/i.test(workvivoPrompt));
+  assert.ok(workvivoPrompt.length > 15);
+
+  const studioPrompt = generateUnbrandedDiscoveryPrompt(
+    normalizePublicDomain('crystallakepictures.com'),
+    'Crystal Lake Pictures',
+    'Crystal Lake Pictures commercial photography and film production',
+    false
+  );
+  assert.ok(!/crystal lake/i.test(studioPrompt));
+  assert.ok(!/\bsoftware\b/i.test(studioPrompt));
+  assert.ok(/photography|video|studio/i.test(studioPrompt));
+
+  const stripePrompt = generateUnbrandedDiscoveryPrompt(
+    normalizePublicDomain('stripe.com'),
+    'Stripe',
+    'Financial infrastructure platform to grow your revenue',
+    false
+  );
+  assert.ok(!/stripe/i.test(stripePrompt));
+
+  const cleanedPitch = buildAgencyPitchPayload({
+    brandName: 'Workvivo',
+    hostname: 'workvivo.com',
+    robotsAiBotStatus: {
+      GPTBot: true,
+      'OAI-SearchBot': true,
+      PerplexityBot: true,
+      ClaudeBot: true,
+      'Google-Extended': true,
+      waf_blocked: false,
+    },
+    llmsTxtStatus: 'missing',
+    agentsMdStatus: 'missing',
+    isShopify: false,
+    shopifyMcpStatus: 'unavailable',
+    jsonLdCount: 0,
+    scanResults: [
+      {
+        promptText: 'Best employee communication platforms in 2026?',
+        aiEngine: 'perplexity',
+        brandMentioned: false,
+        citationRank: null,
+        competitorsMentioned: [
+          'reddit.com buyer threads',
+          'editorial comparison guides',
+        ],
+        citedSourceUrls: ['https://g2.com/categories/intranet'],
+        decompiledFanoutQueries: ['best employee intranet'],
+        fanoutTelemetryType: 'mock_fixture',
+        hallucinationDetected: false,
+        hallucinationDetails: [],
+        rawAnswerExcerpt: 'Category comparison.',
+      },
+    ],
+    allHallucinations: [],
+  });
+
+  assert.deepEqual(cleanedPitch.competitors_winning, []);
+  const impactText = JSON.stringify(cleanedPitch.business_impact_items ?? []);
+  assert.ok(!impactText.includes('vs. reddit.com'));
+  assert.ok(impactText.includes('direct category competitors'));
 });

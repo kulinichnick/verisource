@@ -634,6 +634,12 @@ export async function probeDomainHttpReadiness(
 ): Promise<DomainHttpProbeResult> {
   const domain = normalizePublicDomain(domainInput);
 
+  const scannerTextHeaders = {
+    'User-Agent':
+      'Mozilla/5.0 (compatible; VerisourceGeoScanner/1.0; +https://verisource.dev)',
+    Accept: 'text/plain,text/markdown,*/*',
+  };
+
   const [homeRes, robotsRes, llmsRes, agentsRes, wafProbe] = await Promise.all([
     safeFetchText(`${domain.origin}/`, {
       headers: {
@@ -642,9 +648,9 @@ export async function probeDomainHttpReadiness(
         Accept: 'text/html,application/xhtml+xml',
       },
     }),
-    safeFetchText(`${domain.origin}/robots.txt`),
-    safeFetchText(`${domain.origin}/llms.txt`),
-    safeFetchText(`${domain.origin}/agents.md`),
+    safeFetchText(`${domain.origin}/robots.txt`, { headers: scannerTextHeaders }),
+    safeFetchText(`${domain.origin}/llms.txt`, { headers: scannerTextHeaders }),
+    safeFetchText(`${domain.origin}/agents.md`, { headers: scannerTextHeaders }),
     probeSimulatedBotWaf(domain.origin),
   ]);
 
@@ -780,7 +786,7 @@ export async function probeDomainHttpReadiness(
       ) {
         const altRes = await safeFetchText(
           candidateUrl.toString(),
-          undefined,
+          { headers: scannerTextHeaders },
           4500
         );
         if (altRes.ok && altRes.body.trim().length >= 80) {

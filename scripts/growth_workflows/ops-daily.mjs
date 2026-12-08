@@ -240,7 +240,13 @@ async function mintLiveSupabaseBriefIfConfigured(hostname) {
 async function safeProbeDomain(rawDomain) {
   const normalized = normalizePublicDomain(rawDomain);
   try {
-    return await runDomainReadinessScan(normalized.origin);
+    return await runDomainReadinessScan(normalized.origin, {
+      PROVIDER_MODE: process.env.PROVIDER_MODE ?? 'live',
+      GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+      OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+      PERPLEXITY_API_KEY: process.env.PERPLEXITY_API_KEY,
+      FIRECRAWL_API_KEY: process.env.FIRECRAWL_API_KEY,
+    });
   } catch {
     const cleanBrand = normalized.hostname
       .split('.')[0]
@@ -735,6 +741,8 @@ async function main() {
       const firstName = agency.contactName.split(/\s+/)[0];
       const pillars = countJsonLdPillars(summary);
       const primaryShareUrl = mintedBrief?.briefUrl ?? sandboxUrl;
+      const consistentScore =
+        mintedBrief?.visibilityScore ?? summary.visibilityScore;
       const agentsLabel =
         summary.agentsMdStatus === 'custom_enriched'
           ? 'verified'
@@ -743,8 +751,8 @@ async function main() {
             : 'missing';
       const linkedinDm = enforceQualityGate95(
         summary.isShopify
-          ? `Hi ${firstName} — checked ${summary.hostname} (${pillars}/3 JSON-LD pillars, ${summary.visibilityScore}/100 Shopify AI readiness). White-label brief: ${primaryShareUrl}`
-          : `Hi ${firstName} — checked ${summary.hostname} (${pillars}/3 commercial JSON-LD pillars, ${summary.visibilityScore}/100 AI visibility). White-label brief: ${primaryShareUrl}`
+          ? `Hi ${firstName} — checked ${summary.hostname} (${pillars}/3 JSON-LD pillars, ${consistentScore}/100 Shopify AI readiness). White-label brief: ${primaryShareUrl}`
+          : `Hi ${firstName} — checked ${summary.hostname} (${pillars}/3 commercial JSON-LD pillars, ${consistentScore}/100 AI visibility). White-label brief: ${primaryShareUrl}`
       ).content;
 
       if (!dryRun) {
@@ -833,7 +841,7 @@ async function main() {
       }
 
       console.log(
-        `  ✔ ${agency.agencyName} -> client ${summary.hostname} (${summary.visibilityScore}/100) | Quality ${enforcedNote.score}/10${
+        `  ✔ ${agency.agencyName} -> client ${summary.hostname} (${consistentScore}/100) | Quality ${enforcedNote.score}/10${
           emailDispatch.sent
             ? ` | Verified (${agency.publicContactChannel} · MX ${agency.emailVerification?.mxExchange}) -> Sent (${emailDispatch.id})`
             : emailDispatch.reason
@@ -845,7 +853,7 @@ async function main() {
       return {
         ...agency,
         clientHostname: summary.hostname,
-        readinessScore: summary.visibilityScore,
+        readinessScore: consistentScore,
         topGap,
         sandboxUrl,
         threeSentenceEmail: enforcedNote.content,

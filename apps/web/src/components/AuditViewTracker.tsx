@@ -1,14 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 
 export function AuditViewTracker(props: {
   slug: string;
   domain: string;
-  initialViews: number;
+  initialViews?: number;
 }): React.ReactElement {
-  const [views, setViews] = useState<number>(props.initialViews);
-
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if ((document as Document & { prerendering?: boolean }).prerendering) return;
@@ -21,25 +19,13 @@ export function AuditViewTracker(props: {
       // Proceed even if sessionStorage is restricted
     }
 
-    let cancelled = false;
     void fetch('/api/audit-view', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ slug: props.slug }),
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json: { counted?: boolean; views_count?: number } | null) => {
-        if (!cancelled && json?.counted && typeof json.views_count === 'number') {
-          setViews(json.views_count);
-        }
-      })
-      .catch(() => {
-        // Ignore offline/network telemetry failures
-      });
-
-    return () => {
-      cancelled = true;
-    };
+    }).catch(() => {
+      // Ignore offline/network telemetry failures
+    });
   }, [props.slug]);
 
   return (
@@ -51,7 +37,7 @@ export function AuditViewTracker(props: {
         marginTop: '5px',
       }}
     >
-      Website: {props.domain} · Views: {views}
+      Website: {props.domain}
     </div>
   );
 }

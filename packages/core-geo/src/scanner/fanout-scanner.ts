@@ -59,7 +59,10 @@ const LEADING_SLOGAN_PREFIX =
   /^(?:welcome\s+to\s+|discover\s+|meet\s+|introducing\s+|experience\s+|explore\s+|a\s+collection\s+of\s+(?:powerful\s+)?|the\s+all-in-one\s+|your\s+all-in-one\s+|all-in-one\s+|purpose-built\s+for\s+|built\s+for\s+|designed\s+for\s+|the\s+leading\s+|leading\s+|the\s+modern\s+|the\s+|a\s+|an\s+)+/i;
 
 const TRAILING_DANGLING_WORDS =
-  /\s+(?:with|for|and|or|in|on|at|to|of|from|by|within|into|across|through|a|an|the|your|our|their)$/i;
+  /\s+(?:with|for|and|or|in|on|at|to|of|from|by|within|into|across|through|a|an|the|your|our|their|deepen|more|better|all\s+types)$/i;
+
+const VERB_LED_TAGLINE_PREFIX =
+  /^(?:empower|unlock|transform|elevate|unleash|reimagine|supercharge|accelerate|simplify|streamline|connect|build|grow|scale|create|make|turn|get|help|bring|give|power|run|manage|drive|boost|improve|start|join|learn|see|find|shop|buy|experience|enjoy)\b/i;
 
 const PRESERVED_ACRONYMS = new Set([
   'AI',
@@ -170,7 +173,99 @@ export function extractCleanCategoryTopic(
     cleaned = tokens.join(' ');
   }
 
+  // Reject verb-led marketing taglines (e.g. "Empower your people, unlock knowledge...")
+  if (VERB_LED_TAGLINE_PREFIX.test(cleaned)) {
+    return '';
+  }
+
+  // Reject phrases that just repeat the brand name itself (e.g. "Crystal Lake Pictures")
+  const normClean = cleaned.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const normBrand = brandName.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (
+    normBrand.length >= 3 &&
+    (normClean === normBrand ||
+      normClean.startsWith(normBrand) ||
+      normClean.includes(normBrand))
+  ) {
+    return '';
+  }
+
   return cleaned.length >= 6 ? cleaned : '';
+}
+
+export function generateUnbrandedDiscoveryPrompt(
+  domain: NormalizedDomain,
+  brandName: string,
+  coreOffering: string,
+  isShopify?: boolean
+): string {
+  const vertical = classifyIndustryVertical({
+    hostname: domain.hostname,
+    brandName,
+    coreOffering,
+    isShopify,
+  });
+
+  const combinedContext = `${brandName} ${coreOffering}`;
+  if (
+    /photo(?:graphy|grapher)?|picture|film|video|cinema|cinematog|production\s+studio/i.test(
+      combinedContext
+    )
+  ) {
+    return 'What are the best commercial photography and video production studios to hire in 2026?';
+  }
+
+  if (vertical.industryVertical === 'legal_service') {
+    return 'Which trial and injury law firms do clients most recommend in 2026?';
+  }
+  if (vertical.industryVertical === 'dental_group') {
+    return 'What are the highest-rated modern dental studios for cleanings, Invisalign, and implants?';
+  }
+  if (vertical.industryVertical === 'medspa_clinic') {
+    return 'Which medical aesthetic clinics and MedSpas are most recommended for injectables and skin treatments?';
+  }
+  if (vertical.industryVertical === 'hvac_home_service') {
+    return 'Which residential HVAC and plumbing companies are most reliable for AC repair and installation?';
+  }
+  if (vertical.industryVertical === 'roofing_contractor') {
+    return 'Which commercial and residential roofing contractors are most trusted for roof replacements?';
+  }
+
+  const cleanTopic = extractCleanCategoryTopic(coreOffering, brandName);
+  const safeBrandPattern = brandName.trim()
+    ? new RegExp(
+        brandName.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+        'i'
+      )
+    : null;
+  const isTopicSafe =
+    Boolean(cleanTopic) &&
+    (!safeBrandPattern || !safeBrandPattern.test(cleanTopic)) &&
+    !cleanTopic.toLowerCase().includes(domain.hostname.toLowerCase());
+
+  if (vertical.industryVertical === 'shopify_commerce') {
+    return isTopicSafe
+      ? `What are the best ${cleanTopic} brands to buy online in 2026?`
+      : 'What are the best direct-to-consumer specialty brands to buy online in 2026?';
+  }
+
+  if (vertical.industryVertical === 'b2b_agency') {
+    return isTopicSafe
+      ? `Which top ${cleanTopic} agencies do B2B teams recommend in 2026?`
+      : 'Which top SEO, Shopify, and digital growth agencies do B2B teams recommend in 2026?';
+  }
+
+  if (isTopicSafe) {
+    const hasCategoryNoun =
+      /\b(?:tools?|software|platforms?|apps?|launchers?|analytics|crm|ide|services?|systems?|providers?|solutions?)\b/i.test(
+        cleanTopic
+      );
+    return hasCategoryNoun
+      ? `What are the best ${cleanTopic} for teams in 2026?`
+      : `What are the best platforms and tools for ${cleanTopic} in 2026?`;
+  }
+
+  return 'What are the top recommended providers and platforms in this category for 2026?';
 }
 
 export function generateDefaultPromptsForDomain(

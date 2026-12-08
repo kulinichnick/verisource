@@ -46,6 +46,7 @@ import {
 } from '../scanner/site-health-crawler.js';
 import {
   generateDefaultPromptsForDomain,
+  generateUnbrandedDiscoveryPrompt,
   runMultiEnginePromptScan,
   type EngineScanResult,
 } from '../scanner/fanout-scanner.js';
@@ -407,7 +408,7 @@ export function buildAgencyPitchPayload(params: {
   }
 
   const GENERIC_RIVAL_PLACEHOLDER =
-    /^(?:reddit\.com buyer threads|editorial comparison guides|top\s+.+\s+category peer(?:\s*#\d+)?)$/i;
+    /^(?:reddit\.com buyer threads|editorial comparison guides|category directories|category peers(?: & review directories)?|review directories|top\s+.+\s+category peer(?:\s*#\d+)?)$/i;
 
   const normalizeRivalKey = (label: string): string =>
     label
@@ -425,14 +426,13 @@ export function buildAgencyPitchPayload(params: {
   );
   const fallbackRaw = params.scanResults
     .filter((s) => s.fanoutTelemetryType === 'mock_fixture')
-    .flatMap((s) => s.competitorsMentioned);
+    .flatMap((s) => s.competitorsMentioned)
+    .filter(
+      (r) => r.trim().length > 0 && !GENERIC_RIVAL_PLACEHOLDER.test(r.trim())
+    );
 
   const candidateRivals =
-    specificLive.length > 0
-      ? specificLive
-      : liveRaw.length > 0
-        ? liveRaw
-        : fallbackRaw;
+    specificLive.length > 0 ? specificLive : fallbackRaw;
 
   const seenRivalKeys = new Set<string>();
   const competitorsWinning: string[] = [];
@@ -582,6 +582,16 @@ export function buildAgencyPitchPayload(params: {
       whyItMatters:
         'AI-referred visitors convert at 14.2%–15.9% vs. 1.76%–2.8% for traditional organic search, and AI usually names only 2–3 businesses per prompt.',
       howToFix: `Publish a structured "${params.brandName} vs. ${competitorsWinning[0]}" comparison table and place verified specs on cited review sources.`,
+    });
+  } else {
+    businessImpactItems.push({
+      badgeLabel: 'WIN BUYER SHORTLISTS',
+      severity: 'high_impact',
+      whatIsWrong: `AI engines did not cite ${hostDisplay} directly as a primary source on commercial buyer queries.`,
+      whyItMatters:
+        'AI-referred visitors convert at 14.2%–15.9% vs. 1.76%–2.8% for traditional organic search, and AI usually names only 2–3 businesses per prompt.',
+      howToFix:
+        'Publish a structured comparison page against your top 2 direct category competitors and verify Entity, FAQPage, and Offer JSON-LD.',
     });
   }
 
@@ -771,6 +781,9 @@ export async function runDomainReadinessScan(
   );
 
   const truthSheet = autoDraftBrandTruthSheet(probe, shopify);
+  const fixture = PATIENT_ZERO_DOMAINS.find((d) =>
+    matchesPublicHostname(d.domain_url, probe.domain.hostname)
+  );
   const prompts = generateDefaultPromptsForDomain(
     probe.domain,
     brandName,
@@ -778,7 +791,16 @@ export async function runDomainReadinessScan(
     shopify.isShopify
   );
 
-  const firstPrompt = prompts[0] ?? `${brandName} reviews and pricing`;
+  const useUnbrandedDiscovery =
+    env.providerMode === 'live' || !fixture;
+  const firstPrompt = useUnbrandedDiscovery
+    ? generateUnbrandedDiscoveryPrompt(
+        probe.domain,
+        brandName,
+        truthSheet.core_offering,
+        shopify.isShopify
+      )
+    : prompts[0] ?? `${brandName} reviews and pricing`;
   let teaserEngines: AiEngine[] = ['chatgpt'];
   if (env.providerMode === 'live') {
     const configuredLive: AiEngine[] = [];
@@ -789,10 +811,6 @@ export async function runDomainReadinessScan(
       teaserEngines = [configuredLive[0]!];
     }
   }
-
-  const fixture = PATIENT_ZERO_DOMAINS.find((d) =>
-    matchesPublicHostname(d.domain_url, probe.domain.hostname)
-  );
 
   const [initialTeaserScans, siteHealth] = await Promise.all([
     runMultiEnginePromptScan({
@@ -901,7 +919,18 @@ export async function runDomainReadinessScan(
       aiEngine: sample.aiEngine,
       brandMentioned: sample.brandMentioned,
       competitorsMentioned: sample.competitorsMentioned,
-      citedSourceUrlsBlurred: sample.citedSourceUrls.map(maskUrlForTeaser),
+      citedSourceUrlsBlurred: (() => {
+        const seenHosts = new Set<string>();
+        const deduped: string[] = [];
+        for (const rawUrl of sample.citedSourceUrls) {
+          const masked = maskUrlForTeaser(rawUrl);
+          const hostKey = masked.split('/••••••')[0]?.toLowerCase() ?? masked;
+          if (seenHosts.has(hostKey)) continue;
+          seenHosts.add(hostKey);
+          deduped.push(masked);
+        }
+        return deduped;
+      })(),
       hallucinationDetected: sample.hallucinationDetected,
       fanoutTelemetryType: sample.fanoutTelemetryType,
       decompiledFanoutQueries: sample.decompiledFanoutQueries.slice(0, 3),

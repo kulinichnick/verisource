@@ -206,7 +206,21 @@ export default function PublicReportsDirectoryPage(): React.ReactElement {
         />
       </div>
 
-      <ReportsDirectoryClient reports={reports} />
+      <ReportsDirectoryClient
+        reports={reports.map((r) => ({
+          domain: r.domain,
+          brandName: r.brandName,
+          vertical: r.vertical,
+          detectedPlatform: r.detectedPlatform,
+          detectedPlatformLabel: r.detectedPlatformLabel,
+          readinessScore: r.readinessScore,
+          llmsTxtStatus: r.llmsTxtStatus,
+          agentsMdStatus: r.agentsMdStatus,
+          jsonLdPillarsPassed: r.jsonLdPillarsPassed,
+          topGapSummary: r.topGapSummary,
+          robotsAiBotStatus: r.robotsAiBotStatus,
+        }))}
+      />
 
       <section
         className="vs-card"

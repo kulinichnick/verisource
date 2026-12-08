@@ -546,7 +546,7 @@ export function PricingLadderSection(props: {
           >
             {isPaidAccount
               ? 'Upgrade, downgrade, or switch your billing cycle.'
-              : 'Skip $245–$579/mo passive charts. Pay only for verified fixes.'}
+              : 'Stop paying for charts alone. Fix your site and win the citation.'}
           </h2>
         </div>
 
@@ -569,59 +569,6 @@ export function PricingLadderSection(props: {
           </button>
         </div>
       </div>
-
-      {!isPaidAccount ? (
-        <div
-          className="vs-guided-banner"
-          style={{
-            marginBottom: '20px',
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
-          }}
-        >
-          <div style={{ maxWidth: '820px' }}>
-            <div className="vs-eyebrow" style={{ marginBottom: '3px' }}>
-              PRODUCTION V1.0 · FOUNDING PARTNER RATE LOCK (FIRST 30 WORKSPACES)
-            </div>
-            <div
-              style={{
-                fontSize: '13.5px',
-                lineHeight: 1.55,
-                color: 'var(--vs-ink-secondary)',
-              }}
-            >
-              Lock permanent Founding Partner pricing on{' '}
-              <strong style={{ color: 'var(--vs-ink)' }}>
-                Starter ($49/mo)
-              </strong>
-              ,{' '}
-              <strong style={{ color: 'var(--vs-ink)' }}>
-                Pro + MCP ($99/mo, standard $149/mo)
-              </strong>
-              , or{' '}
-              <strong style={{ color: 'var(--vs-ink)' }}>
-                Agency White-Label ($249/mo, standard $349/mo)
-              </strong>{' '}
-              for as long as your workspace stays active—including a{' '}
-              <strong style={{ color: 'var(--vs-ink)' }}>
-                $0.00 due today 7-day trial
-              </strong>{' '}
-              on monthly Starter &amp; Pro and founder-reviewed onboarding on
-              your first 3 Agency client sites.
-            </div>
-          </div>
-          <Link
-            href="/tutorial"
-            className="vs-btn vs-btn-secondary"
-            style={{ padding: '7px 12px', fontSize: '12px' }}
-          >
-            Test 90s Interactive Tour →
-          </Link>
-        </div>
-      ) : null}
 
       {safeHostname ? (
         <div
@@ -669,6 +616,7 @@ export function PricingLadderSection(props: {
               style={{
                 padding: '22px',
                 height: '100%',
+                flex: 1,
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
@@ -685,16 +633,22 @@ export function PricingLadderSection(props: {
                 <div
                   style={{
                     display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
                     gap: '8px',
                     marginBottom: '12px',
                   }}
                 >
-                  <span style={{ fontWeight: 700, fontSize: '15.5px' }}>
+                  <StatusBadge tone={tier.badgeTone}>{tier.badge}</StatusBadge>
+                  <span
+                    style={{
+                      fontWeight: 700,
+                      fontSize: '16px',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
                     {tier.name}
                   </span>
-                  <StatusBadge tone={tier.badgeTone}>{tier.badge}</StatusBadge>
                 </div>
 
                 <div style={{ marginBottom: '6px' }}>
@@ -813,6 +767,59 @@ export function PricingLadderSection(props: {
           );
         })}
       </div>
+
+      {!isPaidAccount ? (
+        <div
+          className="vs-guided-banner"
+          style={{
+            marginTop: '18px',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+          }}
+        >
+          <div style={{ maxWidth: '820px' }}>
+            <div className="vs-eyebrow" style={{ marginBottom: '3px' }}>
+              PRODUCTION V1.0 · FOUNDING PARTNER RATE LOCK (FIRST 30 WORKSPACES)
+            </div>
+            <div
+              style={{
+                fontSize: '13.5px',
+                lineHeight: 1.55,
+                color: 'var(--vs-ink-secondary)',
+              }}
+            >
+              Lock permanent Founding Partner pricing on{' '}
+              <strong style={{ color: 'var(--vs-ink)' }}>
+                Starter ($49/mo)
+              </strong>
+              ,{' '}
+              <strong style={{ color: 'var(--vs-ink)' }}>
+                Pro + MCP ($99/mo, standard $149/mo)
+              </strong>
+              , or{' '}
+              <strong style={{ color: 'var(--vs-ink)' }}>
+                Agency White-Label ($249/mo, standard $349/mo)
+              </strong>{' '}
+              for as long as your workspace stays active—including a{' '}
+              <strong style={{ color: 'var(--vs-ink)' }}>
+                $0.00 due today 7-day trial
+              </strong>{' '}
+              on monthly Starter &amp; Pro and founder-reviewed onboarding on
+              your first 3 Agency client sites.
+            </div>
+          </div>
+          <Link
+            href="/tutorial"
+            className="vs-btn vs-btn-secondary"
+            style={{ padding: '7px 12px', fontSize: '12px' }}
+          >
+            Test 90s Interactive Tour →
+          </Link>
+        </div>
+      ) : null}
 
       {isPaidAccount ? (
         <div

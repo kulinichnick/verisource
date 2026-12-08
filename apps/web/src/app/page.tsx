@@ -11,9 +11,44 @@ export const metadata: Metadata = {
   },
 };
 
+const HOME_FAQ_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How does Verisource audit AI visibility and brand hallucinations?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Verisource probes /robots.txt, edge WAF rules for GPTBot, OAI-SearchBot, PerplexityBot, and ClaudeBot, /llms.txt, /agents.md, and Shopify /api/ucp/mcp endpoints, then compares ChatGPT, Gemini, and Perplexity responses against your verified Brand Truth Sheet.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How do AI coding and research agents connect to the Verisource MCP server?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Point any MCP TypeScript SDK v2 compatible client (Claude Desktop, Cursor, or Antigravity) to https://mcp.verisource.dev/mcp over stateless Streamable HTTP. Free readiness scans require no key; paid tools accept a SHA-256 vs_live_ Bearer token or OAuth 2.0 JWT.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How do the 7-day free trial and $19 One-Time Audit Pass work?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'First-time monthly subscribers on Starter ($49/mo) and Pro + MCP ($99/mo) start with a 7-day free trial ($0.00 due today; cancel in 1 click anytime inside Stripe Billing Portal before Day 7). Buyers who prefer zero recurring subscription can buy the $19 One-Time Audit Pass, which also credits $19.00 off Month 1 if upgraded within 7 days.',
+      },
+    },
+  ],
+};
+
 export default function HomePage(): React.ReactElement {
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_FAQ_JSON_LD) }}
+      />
       {/* Section 1 — Calm Hero + Immediate Free Website Audit */}
       <section
         id="scan"
@@ -46,7 +81,7 @@ export default function HomePage(): React.ReactElement {
               <StatusBadge tone="pass">
                 CHATGPT · PERPLEXITY · GEMINI · CLAUDE
               </StatusBadge>
-              <StatusBadge>HOSTED BRAND /MCP + CHROME WEBMCP</StatusBadge>
+              <StatusBadge>UNBRANDED AI QUERIES · COMPETITOR PROOF</StatusBadge>
               <StatusBadge>SCHEMA &amp; FACT VERIFIED</StatusBadge>
             </div>
 
@@ -77,7 +112,7 @@ export default function HomePage(): React.ReactElement {
                 fontSize: '16px',
                 lineHeight: 1.62,
                 color: 'var(--vs-ink-secondary)',
-                margin: '0 0 22px 0',
+                margin: '0',
                 maxWidth: '58ch',
               }}
             >
@@ -93,30 +128,6 @@ export default function HomePage(): React.ReactElement {
               catch wrong pricing claims, and copy one ready-made fix for your
               platform.
             </p>
-
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'center',
-                gap: '10px',
-              }}
-            >
-              <Link
-                href="/features"
-                className="vs-btn vs-btn-secondary"
-                style={{ padding: '10px 18px', fontSize: '13.5px' }}
-              >
-                Explore All Tools &amp; Live Tests →
-              </Link>
-              <Link
-                href="/pricing"
-                className="vs-btn vs-btn-secondary"
-                style={{ padding: '10px 18px', fontSize: '13.5px' }}
-              >
-                Start 7-Day Free Trial ($0 Today) →
-              </Link>
-            </div>
           </div>
 
           {/* Live Free 60-Second Website Test */}

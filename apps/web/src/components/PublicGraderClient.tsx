@@ -503,7 +503,112 @@ export function PublicGraderClient(): React.ReactElement {
           </div>
 
           <div style={{ padding: '20px' }}>
-            {/* 1. Plain-English Site Diagnosis: What Needs to Be Fixed & Why */}
+            {/* 1. Real Unbranded Buyer Question & Competitors AI Recommends FIRST */}
+            <div
+              style={{
+                marginBottom: '18px',
+                padding: '15px 16px',
+                border: `1px solid ${
+                  result.samplePromptResult.brandMentioned
+                    ? 'var(--vs-border)'
+                    : 'var(--vs-crit-border)'
+                }`,
+                borderRadius: '8px',
+                background: result.samplePromptResult.brandMentioned
+                  ? 'var(--vs-surface)'
+                  : 'var(--vs-crit-bg)',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '8px',
+                  marginBottom: '6px',
+                }}
+              >
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+                  <div className="vs-eyebrow">
+                    REAL BUYER QUESTION CHECKED ON{' '}
+                    {result.samplePromptResult.aiEngine.toUpperCase()} (1 OF 35+
+                    IN CONSOLE)
+                  </div>
+                  <StatusBadge
+                    tone={
+                      result.samplePromptResult.brandMentioned
+                        ? 'pass'
+                        : 'critical'
+                    }
+                  >
+                    {result.samplePromptResult.brandMentioned
+                      ? `${result.brandName.toUpperCase()} RECOMMENDED`
+                      : 'NOT RECOMMENDED'}
+                  </StatusBadge>
+                </div>
+                {cached24h !== null ? (
+                  <StatusBadge tone={cached24h ? 'neutral' : 'pass'}>
+                    {cached24h ? '24H CACHE' : 'FRESH LIVE SCAN'}
+                  </StatusBadge>
+                ) : null}
+              </div>
+
+              <div
+                style={{
+                  fontWeight: 600,
+                  fontSize: '14.5px',
+                  marginBottom: '10px',
+                }}
+              >
+                &ldquo;{result.samplePromptResult.promptText}&rdquo;
+              </div>
+
+              <div
+                className="vs-grid-2"
+                style={{
+                  padding: '12px 14px',
+                  border: '1px solid var(--vs-border)',
+                  borderRadius: '6px',
+                  background: 'var(--vs-surface-subtle)',
+                  fontSize: '13px',
+                }}
+              >
+                <div>
+                  <div style={{ fontWeight: 600, marginBottom: '4px' }}>
+                    Competitors AI Recommends Instead / Alongside You:
+                  </div>
+                  <div style={{ color: 'var(--vs-ink-secondary)' }}>
+                    {result.samplePromptResult.competitorsMentioned.join(
+                      ' · '
+                    ) || 'Category peers & review directories'}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontWeight: 600, marginBottom: '4px' }}>
+                    Articles &amp; Threads AI Trusted (Full URLs in Console):
+                  </div>
+                  <div className="vs-mono" style={{ fontSize: '12px' }}>
+                    {Array.from(
+                      new Set(
+                        result.samplePromptResult.citedSourceUrlsBlurred.map(
+                          (u) => u.split('/••••••')[0] ?? u
+                        )
+                      )
+                    ).map((rootHost, idx) => (
+                      <div key={idx} style={{ marginBottom: '2px' }}>
+                        {rootHost}/
+                        <span className="vs-blur-token">
+                          exact-source-path-redacted
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 2. Plain-English Site Diagnosis: What Needs to Be Fixed & Why */}
             {plainDiagnosis ? (
               <div
                 style={{
@@ -550,11 +655,6 @@ export function PublicGraderClient(): React.ReactElement {
                     {result.detectedPlatformLabel ? (
                       <StatusBadge>
                         {`PLATFORM: ${result.detectedPlatformLabel.toUpperCase()}`}
-                      </StatusBadge>
-                    ) : null}
-                    {cached24h !== null ? (
-                      <StatusBadge tone={cached24h ? 'neutral' : 'pass'}>
-                        {cached24h ? '24H CACHE' : 'FRESH LIVE SCAN'}
                       </StatusBadge>
                     ) : null}
                     <button
@@ -739,7 +839,7 @@ export function PublicGraderClient(): React.ReactElement {
               </div>
             ) : null}
 
-            {/* 2. Prominent 1-Click AI Fix Prompt Push + Live Tailored Prompt Preview */}
+            {/* 3. Prominent 1-Click AI Fix Prompt Push + Collapsible Multi-Platform Preview */}
             {(() => {
               const detectedMeta = getWebsitePlatformMeta(
                 result.detectedPlatform ??
@@ -761,7 +861,7 @@ export function PublicGraderClient(): React.ReactElement {
               return (
                 <div
                   style={{
-                    marginBottom: '18px',
+                    marginBottom: '14px',
                     border: '1px solid var(--vs-ink)',
                     borderRadius: '8px',
                     background: 'var(--vs-surface-warm)',
@@ -775,7 +875,7 @@ export function PublicGraderClient(): React.ReactElement {
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       gap: '14px',
-                      marginBottom: '14px',
+                      marginBottom: '12px',
                     }}
                   >
                     <div style={{ maxWidth: '670px', minWidth: 0 }}>
@@ -830,7 +930,7 @@ export function PublicGraderClient(): React.ReactElement {
                         )}&env=${encodeURIComponent(selectedPromptEnv)}`}
                         className="vs-btn"
                       >
-                        Start 7-Day Free Trial &amp; Get My AI Prompt ($0 Today) →
+                        Start 7-Day Free Trial ($0 Today · $99/mo Pro) →
                       </a>
                       <a
                         href={`/api/checkout?plan=tripwire_19&cycle=one_time&domain=${encodeURIComponent(
@@ -846,208 +946,143 @@ export function PublicGraderClient(): React.ReactElement {
                         )}&env=${encodeURIComponent(selectedPromptEnv)}`}
                         className="vs-btn vs-btn-secondary"
                       >
-                        Compare Plans
+                        Compare Plans ($49–$249/mo)
                       </Link>
                     </div>
                   </div>
 
-                  {/* Interactive Platform Switcher + Redacted Prompt Preview */}
-                  <div
-                    className="vs-pill-group"
-                    role="group"
-                    aria-label="Preview AI prompt platform"
-                    style={{ marginBottom: '10px' }}
-                  >
-                    <span
-                      className="vs-mono"
-                      style={{
-                        fontSize: '11px',
-                        fontWeight: 600,
-                        color: 'var(--vs-ink-muted)',
-                        marginRight: '2px',
-                      }}
-                    >
-                      PREVIEW PROMPT FOR:
-                    </span>
-                    {(
-                      [
-                        ['coding_agent', 'Coding Agent (Cursor · Claude · Antigravity)'],
-                        ['wordpress_cms', 'WordPress'],
-                        ['webflow_cms', 'Webflow'],
-                        ['wix_squarespace_framer', 'Wix · Squarespace · Framer'],
-                        ['shopify_liquid', 'Shopify'],
-                        ['chat_assistant', 'ChatGPT / Claude Web'],
-                      ] as const
-                    ).map(([envId, label]) => {
-                      const active = selectedPromptEnv === envId;
-                      return (
-                        <button
-                          key={envId}
-                          type="button"
-                          className="vs-pill-btn vs-pill-btn-sm"
-                          data-active={active ? 'true' : 'false'}
-                          onClick={() => setSelectedPromptEnv(envId)}
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div
-                    style={{
-                      borderRadius: '6px',
-                      overflow: 'hidden',
-                      border: '1px solid var(--vs-border-strong)',
-                      background: 'var(--vs-terminal)',
-                    }}
-                  >
-                    <pre
-                      className="vs-code-block"
-                      style={{
-                        borderRadius: 0,
-                        padding: '12px 14px 8px 14px',
-                        fontSize: '12px',
-                        whiteSpace: 'pre-wrap',
-                        overflowWrap: 'anywhere',
-                      }}
-                    >
-                      <code>{promptTeaser.visibleHeaderText}</code>
-                    </pre>
-                    <div
-                      className="vs-mono"
-                      style={{
-                        padding: '0 14px 12px 14px',
-                        fontSize: '11.5px',
-                        lineHeight: 1.6,
-                        color: '#A3A8B4',
-                      }}
-                    >
-                      {promptTeaser.redactedPayloadLines.map((line, i) => (
-                        <div
-                          key={i}
-                          className="vs-blur-token"
+                  {/* Collapsible Interactive Platform Switcher + Redacted Prompt Preview */}
+                  <details className="vs-disclosure" style={{ background: 'var(--vs-surface)' }}>
+                    <summary className="vs-disclosure-summary">
+                      <div>
+                        <strong style={{ fontSize: '13px', display: 'block' }}>
+                          Preview 1-Click Fix Prompt for {detectedMeta.displayName} (6 platforms)
+                        </strong>
+                        <span
                           style={{
-                            display: 'block',
+                            fontSize: '12px',
+                            color: 'var(--vs-ink-secondary)',
+                          }}
+                        >
+                          See the platform-tailored prompt structure before starting your $0 trial or $19 pass.
+                        </span>
+                      </div>
+                      <span className="vs-disclosure-pill">Preview</span>
+                    </summary>
+                    <div className="vs-disclosure-body">
+                      <div
+                        className="vs-pill-group"
+                        role="group"
+                        aria-label="Preview AI prompt platform"
+                        style={{ marginBottom: '10px' }}
+                      >
+                        <span
+                          className="vs-mono"
+                          style={{
+                            fontSize: '11px',
+                            fontWeight: 600,
+                            color: 'var(--vs-ink-muted)',
+                            marginRight: '2px',
+                          }}
+                        >
+                          PREVIEW PROMPT FOR:
+                        </span>
+                        {(
+                          [
+                            ['coding_agent', 'Coding Agent (Cursor · Claude · Antigravity)'],
+                            ['wordpress_cms', 'WordPress'],
+                            ['webflow_cms', 'Webflow'],
+                            ['wix_squarespace_framer', 'Wix · Squarespace · Framer'],
+                            ['shopify_liquid', 'Shopify'],
+                            ['chat_assistant', 'ChatGPT / Claude Web'],
+                          ] as const
+                        ).map(([envId, label]) => {
+                          const active = selectedPromptEnv === envId;
+                          return (
+                            <button
+                              key={envId}
+                              type="button"
+                              className="vs-pill-btn vs-pill-btn-sm"
+                              data-active={active ? 'true' : 'false'}
+                              onClick={() => setSelectedPromptEnv(envId)}
+                            >
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div
+                        style={{
+                          borderRadius: '6px',
+                          overflow: 'hidden',
+                          border: '1px solid var(--vs-border-strong)',
+                          background: 'var(--vs-terminal)',
+                        }}
+                      >
+                        <pre
+                          className="vs-code-block"
+                          style={{
+                            borderRadius: 0,
+                            padding: '12px 14px 8px 14px',
+                            fontSize: '12px',
+                            whiteSpace: 'pre-wrap',
                             overflowWrap: 'anywhere',
                           }}
                         >
-                          {line}
+                          <code>{promptTeaser.visibleHeaderText}</code>
+                        </pre>
+                        <div
+                          className="vs-mono"
+                          style={{
+                            padding: '0 14px 12px 14px',
+                            fontSize: '11.5px',
+                            lineHeight: 1.6,
+                            color: '#A3A8B4',
+                          }}
+                        >
+                          {promptTeaser.redactedPayloadLines.map((line, i) => (
+                            <div
+                              key={i}
+                              className="vs-blur-token"
+                              style={{
+                                display: 'block',
+                                overflowWrap: 'anywhere',
+                              }}
+                            >
+                              {line}
+                            </div>
+                          ))}
                         </div>
-                      ))}
+                        <div
+                          style={{
+                            padding: '8px 14px',
+                            borderTop: '1px solid rgba(255, 255, 255, 0.12)',
+                            background: 'rgba(255, 255, 255, 0.04)',
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '8px',
+                            fontSize: '11.5px',
+                            color: '#EAE8E1',
+                          }}
+                        >
+                          <span>
+                            Full copy-paste prompt + syntax-validated site files
+                            &amp; Hosted Brand /mcp + Chrome WebMCP ready in Console
+                            Step 02.
+                          </span>
+                          <span className="vs-mono" style={{ color: '#A7F3D0' }}>
+                            $0.00 due today on 7-day trial
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                    <div
-                      style={{
-                        padding: '8px 14px',
-                        borderTop: '1px solid rgba(255, 255, 255, 0.12)',
-                        background: 'rgba(255, 255, 255, 0.04)',
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '8px',
-                        fontSize: '11.5px',
-                        color: '#EAE8E1',
-                      }}
-                    >
-                      <span>
-                        Full copy-paste prompt + syntax-validated site files
-                        &amp; Hosted Brand /mcp + Chrome WebMCP ready in Console
-                        Step 02.
-                      </span>
-                      <span className="vs-mono" style={{ color: '#A7F3D0' }}>
-                        $0.00 due today on 7-day trial
-                      </span>
-                    </div>
-                  </div>
+                  </details>
                 </div>
               );
             })()}
-
-            {/* 3. Sample Buyer Question Preview */}
-            <div
-              style={{
-                marginBottom: '14px',
-                padding: '14px 16px',
-                border: '1px solid var(--vs-border)',
-                borderRadius: '8px',
-                background: 'var(--vs-surface)',
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  gap: '8px',
-                  marginBottom: '6px',
-                }}
-              >
-                <div className="vs-eyebrow">
-                  SAMPLE BUYER QUESTION CHECKED ON{' '}
-                  {result.samplePromptResult.aiEngine.toUpperCase()} (1 OF 35+
-                  IN CONSOLE)
-                </div>
-                <StatusBadge
-                  tone={
-                    result.samplePromptResult.brandMentioned ? 'pass' : 'warn'
-                  }
-                >
-                  {result.samplePromptResult.brandMentioned
-                    ? `${result.brandName.toUpperCase()} MENTIONED`
-                    : `${result.brandName.toUpperCase()} LEFT OUT`}
-                </StatusBadge>
-              </div>
-
-              <div
-                style={{
-                  fontWeight: 600,
-                  fontSize: '14.5px',
-                  marginBottom: '10px',
-                }}
-              >
-                &ldquo;{result.samplePromptResult.promptText}&rdquo;
-              </div>
-
-              <div
-                className="vs-grid-2"
-                style={{
-                  padding: '12px 14px',
-                  border: '1px solid var(--vs-border)',
-                  borderRadius: '6px',
-                  background: 'var(--vs-surface-subtle)',
-                  fontSize: '13px',
-                }}
-              >
-                <div>
-                  <div style={{ fontWeight: 600, marginBottom: '4px' }}>
-                    Competitors AI Recommends Instead / Alongside You:
-                  </div>
-                  <div style={{ color: 'var(--vs-ink-secondary)' }}>
-                    {result.samplePromptResult.competitorsMentioned.join(
-                      ' · '
-                    ) || 'Category peers & review directories'}
-                  </div>
-                </div>
-                <div>
-                  <div style={{ fontWeight: 600, marginBottom: '4px' }}>
-                    Articles &amp; Threads AI Trusted (Full URLs in Console):
-                  </div>
-                  <div className="vs-mono" style={{ fontSize: '12px' }}>
-                    {result.samplePromptResult.citedSourceUrlsBlurred.map(
-                      (u, idx) => (
-                        <div key={idx} style={{ marginBottom: '2px' }}>
-                          {u.split('/••••••')[0]}/
-                          <span className="vs-blur-token">
-                            exact-source-path-redacted
-                          </span>
-                        </div>
-                      )
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
 
             {/* 3B. Multi-Page Site Health, Broken Links & Dead Anchor Check */}
             {result.siteHealth ? (

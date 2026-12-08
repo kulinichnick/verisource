@@ -4935,11 +4935,18 @@ async function run() {
 
     assert.equal(m100ReportsRes.status, 200);
     const m100ReportsHtml = await m100ReportsRes.text();
+    const m100UniqueLinks = new Set(
+      Array.from(
+        m100ReportsHtml.matchAll(/href="\/report\/([a-z0-9.-]+)"/gi)
+      ).map((m) => m[1].toLowerCase())
+    );
     assert.ok(
-      m100ReportsHtml.includes('/report/gymshark.com') &&
-        m100ReportsHtml.includes('/report/whoop.com') &&
-        m100ReportsHtml.includes('/report/supabase.com'),
-      'Expected /reports directory to index 60 live brand scorecards including gymshark.com, whoop.com & supabase.com'
+      m100UniqueLinks.size >= 50 &&
+        m100ReportsHtml.includes('550 LIVE HTTPS SCORECARDS') &&
+        m100ReportsHtml.includes('gymshark.com') &&
+        m100ReportsHtml.includes('whoop.com') &&
+        m100ReportsHtml.includes('supabase.com'),
+      'Expected paginated /reports directory (>= 50 links on page 1, 550 total) including gymshark.com, whoop.com & supabase.com'
     );
     console.log('✔ [91/92] M100 Live SVG AI Readiness Shield (/api/badge/[domain]), 60-Domain /reports Hub & Sticky PR Bot verified!');
 
@@ -4998,10 +5005,17 @@ async function run() {
     );
 
     const m101ReportsHtml = await m101ReportsRes.text();
+    const m101UniqueLinks = new Set(
+      Array.from(
+        m101ReportsHtml.matchAll(/href="\/report\/([a-z0-9.-]+)"/gi)
+      ).map((m) => m[1].toLowerCase())
+    );
     assert.ok(
-      m101ReportsHtml.includes('/report/firecrawl.dev') &&
-        m101ReportsHtml.includes('/report/pinecone.io'),
-      'Expected /reports hub to index 70 live scorecards including firecrawl.dev & pinecone.io'
+      m101UniqueLinks.size >= 50 &&
+        m101ReportsHtml.includes('550 LIVE HTTPS SCORECARDS') &&
+        m101ReportsHtml.includes('firecrawl.dev') &&
+        m101ReportsHtml.includes('pinecone.io'),
+      'Expected paginated /reports hub (>= 50 links on page 1, 550 total) including firecrawl.dev & pinecone.io'
     );
     console.log('✔ [92/93] M101 Public Head-to-Head Domain X-Ray (/vs + /api/tools/xray) & 70-Domain /reports Hub verified!');
 
@@ -5048,10 +5062,17 @@ async function run() {
     );
 
     const m102ReportsHtml = await m102ReportsRes.text();
+    const m102UniqueLinks = new Set(
+      Array.from(
+        m102ReportsHtml.matchAll(/href="\/report\/([a-z0-9.-]+)"/gi)
+      ).map((m) => m[1].toLowerCase())
+    );
     assert.ok(
-      m102ReportsHtml.includes('/report/bombas.com') &&
-        m102ReportsHtml.includes('/report/huckberry.com'),
-      'Expected /reports hub to index 80 live scorecards including bombas.com & huckberry.com'
+      m102UniqueLinks.size >= 50 &&
+        m102ReportsHtml.includes('550 LIVE HTTPS SCORECARDS') &&
+        m102ReportsHtml.includes('bombas.com') &&
+        m102ReportsHtml.includes('huckberry.com'),
+      'Expected paginated /reports hub (>= 50 links on page 1, 550 total) including bombas.com & huckberry.com'
     );
     console.log('✔ [93/94] M102 Dynamic 1200x630 OpenGraph Cards (/report/[domain] + /api/og/vs) & 80-Domain /reports Hub verified!');
 
@@ -5076,11 +5097,18 @@ async function run() {
     );
 
     const m103ReportsHtml = await m103ReportsRes.text();
+    const m103UniqueLinks = new Set(
+      Array.from(
+        m103ReportsHtml.matchAll(/href="\/report\/([a-z0-9.-]+)"/gi)
+      ).map((m) => m[1].toLowerCase())
+    );
     assert.ok(
-      m103ReportsHtml.includes('/report/seed.com') &&
-        m103ReportsHtml.includes('/report/ritual.com') &&
-        m103ReportsHtml.includes('/report/svix.com'),
-      'Expected /reports hub to index 90 live scorecards including seed.com, ritual.com & svix.com'
+      m103UniqueLinks.size >= 50 &&
+        m103ReportsHtml.includes('550 LIVE HTTPS SCORECARDS') &&
+        m103ReportsHtml.includes('seed.com') &&
+        m103ReportsHtml.includes('ritual.com') &&
+        m103ReportsHtml.includes('svix.com'),
+      'Expected paginated /reports hub (>= 50 links on page 1, 550 total) including seed.com, ritual.com & svix.com'
     );
     console.log('✔ [94/95] M103 90-Domain /reports Index & Headless vs. Native Shopify Study (FIG 13) verified!');
 
@@ -5113,8 +5141,9 @@ async function run() {
       ).map((m) => m[1].toLowerCase())
     );
     assert.ok(
-      reportLinkMatches.size >= 100,
-      `Expected /reports directory to index >= 100 unique domain scorecards, got ${reportLinkMatches.size}`
+      reportLinkMatches.size >= 50 &&
+        m104ReportsHtml.includes('550 LIVE HTTPS SCORECARDS'),
+      `Expected paginated /reports directory (>= 50 links on page 1 + 550 total), got ${reportLinkMatches.size}`
     );
     console.log('✔ [95/96] M104 Headless Next.js & Shopify AI Rescue Guide + 100-Domain /reports Milestone verified!');
 
@@ -5186,8 +5215,9 @@ async function run() {
       ).map((m) => m[1].toLowerCase())
     );
     assert.ok(
-      m107UniqueReportLinks.size >= 110,
-      `Expected /reports leaderboard to index >= 110 unique domains, got ${m107UniqueReportLinks.size}`
+      m107UniqueReportLinks.size >= 50 &&
+        m107ReportsHtml.includes('550 LIVE HTTPS SCORECARDS'),
+      `Expected paginated /reports leaderboard (>= 50 links on page 1 + 550 total), got ${m107UniqueReportLinks.size}`
     );
     assert.ok(
       m107ReportsHtml.includes('Headless Next.js DTC') &&
@@ -5247,8 +5277,8 @@ async function run() {
       ).map((m) => m[1].toLowerCase())
     );
     assert.ok(
-      m108UniqueLinks.size >= 120,
-      `Expected /reports leaderboard to index >= 120 unique domains, got ${m108UniqueLinks.size}`
+      m108UniqueLinks.size >= 50 && m108ReportsHtml.includes('550 LIVE HTTPS SCORECARDS'),
+      `Expected paginated /reports leaderboard (>= 50 links on page 1 + 550 total), got ${m108UniqueLinks.size}`
     );
     console.log('✔ [99/100] M108 /api/report/[domain] JSON/Markdown API, Owner Fix Teaser, Peer Rivalry Cards & 120-Domain /reports Hub verified!');
 
@@ -5297,8 +5327,8 @@ async function run() {
       ).map((m) => m[1].toLowerCase())
     );
     assert.ok(
-      m109UniqueLinks.size >= 130,
-      `Expected /reports leaderboard to index >= 130 unique domains, got ${m109UniqueLinks.size}`
+      m109UniqueLinks.size >= 50 && m109ReportsHtml.includes('550 LIVE HTTPS SCORECARDS'),
+      `Expected paginated /reports leaderboard (>= 50 links on page 1 + 550 total), got ${m109UniqueLinks.size}`
     );
     console.log('✔ [100/102] M109 Curated 9-Rivalry /vs Matrix, @verisource/cli report Self-GEO & 130-Domain /reports Hub verified!');
 
@@ -5381,8 +5411,8 @@ async function run() {
       ).map((m) => m[1].toLowerCase())
     );
     assert.ok(
-      m111UniqueLinks.size >= 140,
-      `Expected /reports leaderboard to index >= 140 unique domains, got ${m111UniqueLinks.size}`
+      m111UniqueLinks.size >= 50 && m111ReportsHtml.includes('550 LIVE HTTPS SCORECARDS'),
+      `Expected paginated /reports leaderboard (>= 50 links on page 1 + 550 total), got ${m111UniqueLinks.size}`
     );
     console.log('✔ [102/103] M111 Static SSR /vs/[matchup] Pages, Sitemap Indexing & 140-Domain /reports Hub verified!');
 
@@ -5401,8 +5431,8 @@ async function run() {
       ).map((m) => m[1].toLowerCase())
     );
     assert.ok(
-      m113UniqueLinks.size >= 150,
-      `Expected /reports leaderboard to index >= 150 unique domains, got ${m113UniqueLinks.size}`
+      m113UniqueLinks.size >= 50 && m113ReportsHtml.includes('550 LIVE HTTPS SCORECARDS'),
+      `Expected paginated /reports leaderboard (>= 50 links on page 1 + 550 total), got ${m113UniqueLinks.size}`
     );
     console.log('✔ [103/104] M112–M113 De-Cluttered Homepage, 5-Zone All Tools Catalog (/features), 22 /vs/[matchup] Pages & 150-Domain /reports Milestone verified!');
 
@@ -5436,8 +5466,8 @@ async function run() {
       ).map((m) => m[1].toLowerCase())
     );
     assert.ok(
-      m114UniqueLinks.size >= 160,
-      `Expected /reports leaderboard to index >= 160 unique domains, got ${m114UniqueLinks.size}`
+      m114UniqueLinks.size >= 50 && m114ReportsHtml.includes('550 LIVE HTTPS SCORECARDS'),
+      `Expected paginated /reports leaderboard (>= 50 links on page 1 + 550 total), got ${m114UniqueLinks.size}`
     );
     console.log('✔ [104/105] M114 160-Domain Empirical Study (FIG 14), 25 /vs/[matchup] Pages & 160-Domain /reports Hub verified!');
 
@@ -5545,8 +5575,8 @@ async function run() {
       ).map((m) => m[1].toLowerCase())
     );
     assert.ok(
-      m115UniqueLinks.size >= 170,
-      `Expected /reports leaderboard to index >= 170 unique domains, got ${m115UniqueLinks.size}`
+      m115UniqueLinks.size >= 50 && m115ReportsHtml.includes('550 LIVE HTTPS SCORECARDS'),
+      `Expected paginated /reports leaderboard (>= 50 links on page 1 + 550 total), got ${m115UniqueLinks.size}`
     );
     console.log('✔ [105/106] M115 Anti-Bot Signup Guard, /api/vs/[matchup] JSON & Markdown API, 28 /vs/[matchup] Pages & 170-Domain /reports Hub verified!');
 
@@ -5589,8 +5619,8 @@ async function run() {
       ).map((m) => m[1].toLowerCase())
     );
     assert.ok(
-      m116UniqueLinks.size >= 180,
-      `Expected /reports leaderboard to index >= 180 unique domains, got ${m116UniqueLinks.size}`
+      m116UniqueLinks.size >= 50 && m116ReportsHtml.includes('550 LIVE HTTPS SCORECARDS'),
+      `Expected paginated /reports leaderboard (>= 50 links on page 1 + 550 total), got ${m116UniqueLinks.size}`
     );
     console.log('✔ [106/107] M116 @verisource/cli matchup, 31-Matchup /vs Directory & 180-Domain /reports Hub verified!');
 
@@ -5628,8 +5658,8 @@ async function run() {
       ).map((m) => m[1].toLowerCase())
     );
     assert.ok(
-      m117UniqueLinks.size >= 190,
-      `Expected /reports leaderboard to index >= 190 unique domains, got ${m117UniqueLinks.size}`
+      m117UniqueLinks.size >= 50 && m117ReportsHtml.includes('550 LIVE HTTPS SCORECARDS'),
+      `Expected paginated /reports leaderboard (>= 50 links on page 1 + 550 total), got ${m117UniqueLinks.size}`
     );
     console.log('✔ [107/108] M117 Fintech/HRIS WAF Study (FIG 15), 34 /vs/[matchup] Pages & 190-Domain /reports Hub verified!');
 
@@ -5667,8 +5697,8 @@ async function run() {
       ).map((m) => m[1].toLowerCase())
     );
     assert.ok(
-      m118UniqueLinks.size >= 200,
-      `Expected /reports leaderboard to index >= 200 unique domains, got ${m118UniqueLinks.size}`
+      m118UniqueLinks.size >= 50 && m118ReportsHtml.includes('550 LIVE HTTPS SCORECARDS'),
+      `Expected paginated /reports leaderboard (>= 50 links on page 1 + 550 total), got ${m118UniqueLinks.size}`
     );
     console.log('✔ [108/109] M118 Landmark 200-Domain /reports Hub, 38 /vs/[matchup] Pages & N=200 Protocol Ledger verified!');
 
@@ -5716,8 +5746,8 @@ async function run() {
       ).map((m) => m[1].toLowerCase())
     );
     assert.ok(
-      m119UniqueLinks.size >= 550,
-      `Expected /reports leaderboard to index >= 550 unique domains, got ${m119UniqueLinks.size}`
+      m119UniqueLinks.size === 50 && m119ReportsHtml.includes('550 LIVE HTTPS SCORECARDS'),
+      `Expected paginated /reports leaderboard (50 links on page 1 + 550 total), got ${m119UniqueLinks.size}`
     );
     console.log('✔ [109/114] M119–M161 Zero-Bounce Deliverability Guard, 175 /vs/[matchup] Pages & 550-Domain /reports Hub verified!');
 
@@ -5911,9 +5941,9 @@ async function run() {
     ]);
 
     assert.ok(
-      gscHomeHtml.includes('HOSTED BRAND /MCP + CHROME WEBMCP') &&
+      gscHomeHtml.includes('UNBRANDED AI QUERIES') &&
         gscHomeHtml.includes('Hosted Brand /mcp + Chrome WebMCP'),
-      'Expected / to feature Hosted Brand /mcp + Chrome WebMCP'
+      'Expected / to feature Unbranded AI Queries hero badge and Hosted Brand /mcp + Chrome WebMCP'
     );
     assert.ok(
       m135PricingHtml.includes('Hosted Brand /mcp + Chrome WebMCP Server (2-Line Embed)') &&
@@ -6004,7 +6034,80 @@ async function run() {
         !SELF_SCORE_JARGON.test(m142BenchVisible),
       'Expected /benchmarks/ai-search-readiness-2026 to render #q4-500-domain-landmark & FIG 16 with zero banned lexicon or /10 jargon'
     );
-    console.log('✔ [114/114] M142 N = 500 Empirical Benchmark Ledger & FIG 16 Architecture Chart verified!');
+    console.log('✔ [114/115] M142 N = 500 Empirical Benchmark Ledger & FIG 16 Architecture Chart verified!');
+
+    // 113. M163 Hybrid Option A+B Growth, Conversion, Trust & SEO Rescue
+    const [
+      m163HomeHtml,
+      m163PricingHtml,
+      m163ReportLinearHtml,
+      m163ReportsHtml,
+      m163AuditHtml,
+      m163SampleHtml,
+      m163AgenciesHtml,
+    ] = await Promise.all([
+      fetch(`${BASE}/`).then((r) => r.text()),
+      fetch(`${BASE}/pricing`).then((r) => r.text()),
+      fetch(`${BASE}/report/linear.app`).then((r) => r.text()),
+      fetch(`${BASE}/reports`).then((r) => r.text()),
+      fetch(`${BASE}/audit/mosaic-springfield-audit`).then((r) => r.text()),
+      fetch(`${BASE}/sample-audit`).then((r) => r.text()),
+      fetch(`${BASE}/agencies`).then((r) => r.text()),
+    ]);
+
+    assert.equal(
+      (m163HomeHtml.match(/"@type":"FAQPage"/g) ?? []).length,
+      1,
+      'Expected / to render exactly 1 FAQPage JSON-LD block'
+    );
+    assert.equal(
+      (m163PricingHtml.match(/"@type":"FAQPage"/g) ?? []).length,
+      1,
+      'Expected /pricing to render exactly 1 FAQPage JSON-LD block (no duplicate global FAQPage)'
+    );
+    assert.equal(
+      (m163ReportLinearHtml.match(/"@type":"FAQPage"/g) ?? []).length,
+      1,
+      'Expected /report/linear.app to render exactly 1 FAQPage JSON-LD block (no duplicate global FAQPage)'
+    );
+    assert.ok(
+      Buffer.byteLength(m163ReportsHtml, 'utf8') < 650_000 &&
+        m163ReportsHtml.includes('Page 1 of') &&
+        m163ReportsHtml.includes('Showing 1–50 of'),
+      `Expected paginated /reports HTML < 650KB (got ${Buffer.byteLength(m163ReportsHtml, 'utf8')} bytes)`
+    );
+    assert.ok(
+      !m163AuditHtml.includes('Views:'),
+      'Expected /audit/[slug] to hide prospect Views count'
+    );
+    assert.ok(
+      m163PricingHtml.includes('Stop paying for charts alone.'),
+      'Expected updated /pricing value headline'
+    );
+    assert.ok(
+      m163SampleHtml.includes('Resend') && m163SampleHtml.includes('Tend Dental'),
+      'Expected /sample-audit to serve curated static specimens without leaking Supabase outreach slugs'
+    );
+
+    for (const [m163Label, m163Raw] of [
+      ['/', m163HomeHtml],
+      ['/pricing', m163PricingHtml],
+      ['/reports', m163ReportsHtml],
+      ['/sample-audit', m163SampleHtml],
+      ['/agencies', m163AgenciesHtml],
+      ['/audit/mosaic-springfield-audit', m163AuditHtml],
+    ]) {
+      const m163Visible = m163Raw
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ');
+      assert.equal(
+        (m163Visible.match(BANNED_LEXICON) ?? []).length,
+        0,
+        `Found banned lexicon on ${m163Label} in M163 check`
+      );
+    }
+    console.log('✔ [115/115] M163 Single-FAQPage JSON-LD, <650KB Paginated /reports, Curated /sample-audit & De-Cluttered Conversion Flow verified!');
   } finally {
     server.kill();
   }

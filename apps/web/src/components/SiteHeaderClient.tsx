@@ -32,7 +32,12 @@ const RESOURCE_MENU_ITEMS: ReadonlyArray<{
   {
     href: '/benchmarks/ai-search-readiness-2026',
     label: '2026 AI Readiness Study',
-    sublabel: '40-domain live HTTPS dataset',
+    sublabel: '550+ domain live HTTPS dataset',
+  },
+  {
+    href: '/mcp-guide',
+    label: 'Developers & /mcp Guide',
+    sublabel: '1-Click OAuth 2.1, CLI & Hosted Brand /mcp',
   },
   {
     href: '/tools',
@@ -165,16 +170,7 @@ export function SiteHeaderClient(): React.ReactElement {
             >
               ADMIN CONSOLE
             </span>
-          ) : (
-            <Link
-              href="/mcp-guide"
-              className="vs-badge vs-header-mcp-pill"
-              style={{ textDecoration: 'none' }}
-              title="1-Click Claude/ChatGPT OAuth, IDE /mcp & Hosted Brand /mcp + Chrome WebMCP"
-            >
-              mcp.verisource.dev/mcp
-            </Link>
-          )}
+          ) : null}
         </div>
 
         {isConsoleRoute ? (
@@ -210,8 +206,8 @@ export function SiteHeaderClient(): React.ReactElement {
               <Link href="/features" className="vs-nav-link">
                 All Tools
               </Link>
-              <Link href="/#scan" className="vs-nav-link">
-                Scan Your Site
+              <Link href="/agencies" className="vs-nav-link">
+                Agencies
               </Link>
 
               <details ref={dropdownRef} className="vs-nav-dropdown">
@@ -244,12 +240,6 @@ export function SiteHeaderClient(): React.ReactElement {
                 </div>
               </details>
 
-              <Link href="/agencies" className="vs-nav-link">
-                Agencies
-              </Link>
-              <Link href="/mcp-guide" className="vs-nav-link">
-                Developers (/mcp)
-              </Link>
               <Link href="/pricing" className="vs-nav-link">
                 Pricing
               </Link>

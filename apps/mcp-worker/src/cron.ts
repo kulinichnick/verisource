@@ -438,17 +438,29 @@ export async function runScheduledDomainScans(
       },
     };
 
+    const probeDegraded = !audit.probe.reachable;
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (supabase.from('domains') as any)
       .update({
-        is_shopify: audit.shopify.isShopify,
-        shopify_mcp_status: audit.shopify.shopifyMcpStatus,
-        agents_md_status: audit.shopify.agentsMdStatus,
-        llms_txt_status: audit.probe.llmsTxtStatus,
-        robots_ai_bot_status: audit.probe.robotsAiBotStatus,
+        is_shopify: probeDegraded ? domain.is_shopify : audit.shopify.isShopify,
+        shopify_mcp_status: probeDegraded
+          ? domain.shopify_mcp_status
+          : audit.shopify.shopifyMcpStatus,
+        agents_md_status: probeDegraded
+          ? domain.agents_md_status
+          : audit.shopify.agentsMdStatus,
+        llms_txt_status: probeDegraded
+          ? domain.llms_txt_status
+          : audit.probe.llmsTxtStatus,
+        robots_ai_bot_status: probeDegraded
+          ? domain.robots_ai_bot_status
+          : audit.probe.robotsAiBotStatus,
         brand_truth_sheet: updatedTruthSheet,
-        visibility_score: stabilizedVisibilityScore,
-        accuracy_score: audit.accuracyScore,
+        visibility_score: probeDegraded
+          ? previousVisibilityScore
+          : stabilizedVisibilityScore,
+        accuracy_score: probeDegraded ? domain.accuracy_score : audit.accuracyScore,
         last_scanned_at: nowIso,
       })
       .eq('id', domain.id);
