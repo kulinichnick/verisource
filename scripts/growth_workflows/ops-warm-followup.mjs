@@ -224,6 +224,7 @@ async function main() {
   const manifest = JSON.parse(fs.readFileSync(agencyPath, 'utf8'));
 
   const candidateAgencies = (manifest.agencies ?? []).filter((a) => {
+    if (a.status !== 'sent') return false;
     if (!a.auditSlug || a.warmFollowUpSentAt || !a.publicContactChannel) return false;
     if (isUnpitchableTrophyClient(a.caseStudyClientDomain)) return false;
     const localPart = a.publicContactChannel.trim().toLowerCase().split('@')[0] ?? '';
@@ -284,12 +285,11 @@ async function main() {
       clientHost
     )}#sandbox`;
 
-    const subject = `Re: ${clientHost} — AI search & /agents.md check for ${agency.agencyName}`;
+    const subject = `Re: ${clientHost} - AI search check for ${agency.agencyName}`;
     const coreParagraph = enforceQualityGate95(
       [
         `Quick follow-up on the ${clientHost} AI search brief (${briefUrl}).`,
-        `If ${agency.agencyName} wants the raw ${platformLabel} schema.org JSON-LD, /llms.txt, and /agents.md files for ${clientHost} to drop into a client review, reply here and I will send the bundle straight over.`,
-        `You can also swap in ${agency.agencyName}'s own logo, brand hex, and booking calendar across up to 15 client domains anytime at ${sandboxUrl}.`,
+        `If ${agency.agencyName} wants the raw ${platformLabel} schema.org JSON-LD, /llms.txt, and /agents.md files for ${clientHost} to drop into a client review, reply here and I will send the bundle straight over—or reply "sandbox" for a 14-day complimentary white-label Agency workspace (no card) with ${agency.agencyName}'s logo and booking link.`,
       ].join(' ')
     );
 
@@ -300,8 +300,7 @@ async function main() {
       ``,
       `Best,`,
       `Nick Kulinich`,
-      `Founder, Verisource`,
-      `https://verisource.dev`,
+      `Founder, Verisource (An Anchor Dataworks Product)`,
     ].join('\n');
 
     if (sendEmail) {
