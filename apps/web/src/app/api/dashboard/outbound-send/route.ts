@@ -67,10 +67,17 @@ export async function POST(request: Request): Promise<NextResponse> {
       ? body.subject.replace(/[\r\n]+/g, ' ').trim()
       : '';
   const rawText = typeof body.text === 'string' ? body.text.trim() : '';
-  const replyTo =
+  const requestedReplyTo =
     typeof body.replyTo === 'string' && isValidEmailAddress(body.replyTo)
       ? body.replyTo.trim()
       : 'verisourcedev@gmail.com';
+  const alignedReplyTo = /@verisource\.dev$/i.test(requestedReplyTo)
+    ? requestedReplyTo
+    : 'nick@verisource.dev';
+  const bccRecipients =
+    requestedReplyTo.toLowerCase() === toEmail.toLowerCase()
+      ? []
+      : [requestedReplyTo];
 
   if (!isValidEmailAddress(toEmail)) {
     return NextResponse.json(
@@ -113,8 +120,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     body: JSON.stringify({
       from: primaryFrom,
       to: [toEmail],
-      reply_to: replyTo,
-      bcc: [replyTo],
+      reply_to: alignedReplyTo,
+      ...(bccRecipients.length > 0 ? { bcc: bccRecipients } : {}),
       subject,
       text: quality.content,
     }),
@@ -130,8 +137,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       body: JSON.stringify({
         from: fallbackFrom,
         to: [toEmail],
-        reply_to: replyTo,
-        bcc: [replyTo],
+        reply_to: alignedReplyTo,
+        ...(bccRecipients.length > 0 ? { bcc: bccRecipients } : {}),
         subject,
         text: quality.content,
       }),
