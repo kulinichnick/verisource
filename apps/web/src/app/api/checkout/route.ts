@@ -64,8 +64,15 @@ function getPricingCents(
   };
 }
 
+const AUTOMATED_CHECKOUT_CRAWLER_RE =
+  /\b(googlebot|bingbot|gptbot|oai-searchbot|perplexitybot|claudebot|anthropic-ai|google-extended|bytespider|amazonbot|meta-externalagent|ahrefsbot|semrushbot|mj12bot|dotbot|yandexbot|baiduspider|duckduckbot|applebot|slurp|petalbot|dataforseobot|scrapy|slackbot|linkedinbot|twitterbot|facebookexternalhit|discordbot|whatsapp)\b/i;
+
 export async function GET(request: Request): Promise<NextResponse> {
   const url = new URL(request.url);
+  const rawUa = request.headers.get('user-agent') ?? '';
+  if (AUTOMATED_CHECKOUT_CRAWLER_RE.test(rawUa)) {
+    return NextResponse.redirect(new URL('/pricing', url.origin), 302);
+  }
   const rawPlan = (url.searchParams.get('plan') ?? 'pro_99') as PlanTier;
   const rawCycle = (url.searchParams.get('cycle') ?? 'monthly') as BillingCycle;
   const rawDomainParam = (url.searchParams.get('domain') ?? '').trim();

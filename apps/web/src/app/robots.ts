@@ -13,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
           'Google-Extended',
         ],
         allow: '/',
-        disallow: ['/api/dashboard/', '/api/webhooks/'],
+        disallow: ['/api/dashboard/', '/api/webhooks/', '/api/checkout'],
       },
     ],
     sitemap: 'https://verisource.dev/sitemap.xml',
