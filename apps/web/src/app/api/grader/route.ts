@@ -114,13 +114,20 @@ async function persistGraderScanTelemetry(
     });
 
     // Zero-migration fallback: if grader_scans DDL has not been run yet in Supabase SQL Editor,
-    // record the scan event under internal fixture AUREA_DOMAIN_ID in ai_attribution_events so 0 leads are lost.
+    // record the scan event against the earliest existing domain row in ai_attribution_events so 0 leads are lost.
     if (scanInsertErr) {
+      const { data: fallbackDom } = await supabase
+        .from('domains')
+        .select('id')
+        .order('created_at', { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      const targetDomainId = fallbackDom?.id ?? AUREA_DOMAIN_ID;
       const tag = auth?.profile.email
         ? `&user=${encodeURIComponent(auth.profile.email)}`
         : '';
       await supabase.from('ai_attribution_events').insert({
-        domain_id: AUREA_DOMAIN_ID,
+        domain_id: targetDomainId,
         event_type: 'ai_referral_visit',
         source_engine: `grader:${scanSource}`,
         landing_path: `/grader/${summary.hostname}?score=${summary.visibilityScore}&platform=${encodeURIComponent(
