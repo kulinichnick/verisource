@@ -286,7 +286,7 @@
       "publicContactChannel": "humans@swankyagency.com",
       "caseStudyClientDomain": "pastaevangelists.com",
       "caseStudyClientName": "Pasta Evangelists",
-      "status": "audited",
+      "status": "sent",
       "auditedAt": "2026-11-19T06:25:13.830Z",
       "auditSlug": "pastaevangelists-com-0my0",
       "emailSentAt": "2026-11-19T06:23:55.563Z",
@@ -2329,9 +2329,10 @@
       "caseStudyClientDomain": "fatface.com",
       "caseStudyClientName": "FatFace",
       "liveCaseStudyUrl": "https://resignal.com/case-studies/fatface/",
-      "status": "audited",
+      "status": "sent",
       "auditedAt": "2026-11-30T23:30:06.531Z",
-      "auditSlug": "fatface-com-27y6"
+      "auditSlug": "fatface-com-27y6",
+      "emailSentAt": "2026-12-23T03:52:25Z"
     },
     {
       "agencyName": "Wolfgang Digital",
@@ -2423,9 +2424,10 @@
       "caseStudyClientDomain": "bellaitalia.co.uk",
       "caseStudyClientName": "Bella Italia",
       "liveCaseStudyUrl": "https://embryo.com/case-studies/bella-italia/",
-      "status": "audited",
+      "status": "sent",
       "auditedAt": "2026-11-30T23:30:52.644Z",
-      "auditSlug": "bellaitalia-co-uk-0xko"
+      "auditSlug": "bellaitalia-co-uk-0xko",
+      "emailSentAt": "2026-12-23T03:52:26Z"
     },
     {
       "agencyName": "Evoluted",
@@ -2551,9 +2553,10 @@
       "caseStudyClientDomain": "brandedbills.com",
       "caseStudyClientName": "Branded Bills",
       "liveCaseStudyUrl": "https://www.ehousestudio.com/case-studies/branded-bills",
-      "status": "audited",
+      "status": "sent",
       "auditedAt": "2026-11-30T23:32:38.260Z",
-      "auditSlug": "brandedbills-com-xgrh"
+      "auditSlug": "brandedbills-com-xgrh",
+      "emailSentAt": "2026-12-23T03:52:26Z"
     },
     {
       "agencyName": "Propellernet",
@@ -2566,9 +2569,10 @@
       "caseStudyClientDomain": "scrapcarcomparison.co.uk",
       "caseStudyClientName": "Scrap Car Comparison",
       "liveCaseStudyUrl": "https://www.propellernet.co.uk/our-work/scrap-car-comparison/",
-      "status": "audited",
+      "status": "sent",
       "auditedAt": "2026-11-30T23:32:38.260Z",
-      "auditSlug": "scrapcarcomparison-co-uk-of3r"
+      "auditSlug": "scrapcarcomparison-co-uk-of3r",
+      "emailSentAt": "2026-12-23T03:52:27Z"
     },
     {
       "agencyName": "Cake Agency",

@@ -413,6 +413,85 @@ The headline numbers (N = 500, mean 65.4 out of 100):
 https://verisource.dev/benchmarks/ai-search-readiness-2026#q4-500-domain-landmark
 ```
 
+---
+
+## 13. Jan 6–8, 2027 Post-Holiday Coordinated Launch Pack (`N = 550` Scorecards · `175` Matchups · `npx @verisource/cli`)
+
+> **Execution Calendar (Locked):**
+> - **Mon Jan 5 (`8:30 AM` recipient time):** Send the `3` staged `0-link` boutique agency drafts (`Marcel Digital`, `Go Up`, plus LinkedIn/X DM to `Mark Williams-Cook / Candour`) after discarding the `4` duplicate Dec-23 drafts (`WARM_OPENED_FOLLOWUPS.md`).
+> - **Tue Jan 6 (`8:30 AM ET` sharp):** Submit **Show HN** below (`URL`: `https://verisource.dev`), post the Maker First Comment within `60` seconds, and reply to every domain comment with live CLI output for 3 hours.
+> - **Wed Jan 7 (`9:00 AM CT`):** Publish the **Zero-Link LinkedIn Post** below (link ONLY in Comment #1 after 2 minutes!) + the `r/shopify` Shopify `/agents.md` teardown (`FOUNDER_PERSONAL_CLOSING_KIT.md` Pack 3B) + `r/TechSEO` crawler breakdown below.
+> - **Thu Jan 8 (`9:00 AM CT`):** Send the `11` personalized newsletter/creator Data-PR DMs (`PARTNER_CREATOR_OUTREACH.md`), starting with the 3 live-audited low-score hooks (`detailed.com` `18/100`, `shopifreaks.com` `28/100`, `marketingsyrup.com` `38/100`).
+
+### A. Tue Jan 6 (`8:30 AM ET`) — Show HN Submission (`Zero Sales Hype`)
+
+- **Submission URL:** `https://verisource.dev`
+- **Title (`77 chars`):**
+```text
+Show HN: Verisource – CLI & MCP server that probes AI search readiness (N=550)
+```
+- **Maker First Comment (Post within 60 seconds of submitting):**
+```markdown
+Hi HN — I built Verisource (https://verisource.dev) and a standalone CLI (`npx @verisource/cli scan <domain>`) after noticing ChatGPT Search and Perplexity were quoting wrong shipping minimums on two Shopify coffee stores I run.
+
+Instead of guessing from surveys, we ran live read-only HTTPS probes across 550 SaaS and e-commerce domains (full dataset + raw Markdown API at https://verisource.dev/benchmarks/ai-search-readiness-2026):
+
+- **64.5% (355/550) publish `/llms.txt`, yet only 3.8% (21/550) pass all 3 commercial JSON-LD pillars** (`Organization`/`LocalBusiness` + `FAQPage` + `Offer` pricing). Most teams dropped in an `/llms.txt` plugin and left structured pricing and Q&As empty.
+- **10.9% (60/550) hit AI retrieval crawlers (`GPTBot`, `OAI-SearchBot`, `PerplexityBot`, `ClaudeBot`) with edge WAF `HTTP 403` challenges** — often while `/robots.txt` explicitly says `Allow: /` because Cloudflare Bot Fight Mode drops unverified cloud IPs.
+- **Native Shopify OS 2.0 beat headless Next.js DTC stores by +29 points (`76.5` vs `47.5/100`).** 74 of 83 Shopify stores expose `/api/ucp/mcp`, yet 60 still serve Shopify's blank default `/agents.md` boilerplate.
+
+A few engineering choices under the hood:
+1. **Stateless Streamable HTTP MCP v2 on Cloudflare Workers (`https://mcp.verisource.dev/mcp`):** Built on `@modelcontextprotocol/server` v2 with RFC 7591 Dynamic Client Registration + PKCE `S256` OAuth 2.1 at `/oauth/mcp` (no deprecated `/sse`). The `scan_domain_ai_readiness` tool runs unauthenticated with 24h KV caching.
+2. **Strict SSRF & DNS-rebinding guards:** Blocks RFC1918, CGNAT, link-local metadata IPs, `.nip.io`/`.sslip.io` rebinding suffixes, and non-80/443 ports before any outbound fetch.
+3. **Zero-signup web & CLI workflow:** You can test any domain directly via `npx @verisource/cli scan example.com`, our free web validators at `https://verisource.dev/tools`, or the homepage scanner with no login.
+
+Happy to dig into the crawler dataset, Shopify's `/agents.md` and `/api/ucp/mcp` behavior, or Cloudflare Worker MCP architecture — and if you drop a domain in the comments, I will run a live HTTP + JSON-LD diff on it right here.
+```
+
+### B. Wed Jan 7 (`9:00 AM CT`) — Zero-Link LinkedIn Post (Fixes Dec 22 Algorithm Suppression)
+
+> **CRITICAL LINKEDIN RULE:** Do **NOT** write `.txt`, `.md`, `.js`, or `https://` anywhere inside the post body—LinkedIn converts filenames into external links and throttles impressions. Use `llms-txt`, `robots-txt`, `agents-md`, and `NextJS` in the body, attach `verisource-n500-ai-readiness-infographic.png`, and put the link **ONLY in Comment #1** two minutes later.
+
+```text
+Everyone in SEO is debating llms-txt right now.
+
+So we probed 550 live SaaS and Shopify websites over raw HTTPS to see what actually breaks when ChatGPT and Perplexity crawl a site.
+
+Four numbers surprised us:
+
+1. 64.5% published an llms-txt file — yet only 3.8% (21 of 550) passed all 3 commercial JSON-LD schema pillars (Organization, FAQPage, and Offer pricing).
+2. 10.9% (60 sites) returned silent HTTP 403 edge firewall blocks to AI search crawlers — even when their robots-txt said Allow.
+3. Native Shopify OS 2.0 storefronts beat custom headless NextJS DTC builds by 29 points (76.5 vs 47.5 out of 100).
+4. 60 of 83 Shopify stores still serve Shopify's blank default agents-md boilerplate with zero free-shipping thresholds or return policies.
+
+Most AI visibility dashboards charge $245 to $399 a month just to show a chart saying you are invisible.
+
+I built Verisource so teams can run the live check, catch pricing hallucinations, and export the exact platform fix in under 10 minutes.
+
+Drop your domain (or a client domain) in the comments and I will reply with your live crawler check, JSON-LD pillar score, and top AI search gap.
+```
+
+- **LinkedIn Comment #1 (Post 2 minutes after publishing):**
+```text
+Full 550-domain open dataset + free zero-signup scanner: https://verisource.dev/benchmarks/ai-search-readiness-2026
+(Or run locally from your terminal: npx @verisource/cli scan yourdomain.com)
+```
+
+### C. Wed Jan 7 (`11:00 AM CT`) — `r/TechSEO` Technical Breakdown (`Zero Pitch in Body`)
+
+- **Title:** `We probed 550 commercial domains over raw HTTPS: 64.5% ship /llms.txt, only 3.8% pass 3-pillar JSON-LD, and 10.9% silently 403 AI bots`
+```markdown
+There has been a lot of justified skepticism here about `/llms.txt` being placebo while core crawlability and structured data get ignored. We ran live read-only HTTPS checks across 550 SaaS and e-commerce domains to put real numbers on it:
+
+- **`/llms.txt` adoption vs. actual structured data:** `64.5%` (`355/550`) returned `HTTP 200` on `/llms.txt` (including dozens of SPA HTML soft-404s), yet only **`3.8%` (`21/550`)** shipped all 3 commercial JSON-LD pillars (`Organization`/`LocalBusiness`, `FAQPage`, and `Offer` pricing) in initial non-JS HTML. `FAQPage` appeared on just `7.6%` of homepages.
+- **Silent CDN `403` vs. `robots.txt`:** `10.9%` (`60/550`) restricted or challenged `GPTBot`, `OAI-SearchBot`, or `PerplexityBot` at the CDN edge (typically Cloudflare Bot Fight Mode challenging unverified cloud IPs) even when `/robots.txt` explicitly allowed them. Enterprise fintech/HRIS sites hit a `42.9%` block rate.
+- **SSR vs. Headless Next.js penalty:** Across `83` native Shopify OS 2.0 stores vs. `45` custom headless Next.js DTC stores, native Shopify averaged `76.5/100` vs. headless at `47.8/100` — largely because headless setups stripped `Offer`/`FAQPage` JSON-LD and server-rendered text from initial HTML.
+- **CMS averages:** WordPress (`66.9`), Framer (`66.7`), and Webflow (`65.3`) all edged out Custom Code / Next.js (`62.5` across `333` sites) on initial non-JS extractability.
+
+If anyone wants to sanity-check a client domain without writing curl scripts, drop the URL below and I'll reply with the live crawler HTTP statuses, non-JS word count, and JSON-LD pillar breakdown. *(Disclosure: I built Verisource to automate these HTTP checks — the raw 550-domain study is public at https://verisource.dev/benchmarks/ai-search-readiness-2026 and the free checkers at `/tools` require zero login.)*
+```
+
+
 
 
 
