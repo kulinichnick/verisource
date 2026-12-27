@@ -126,7 +126,7 @@ export async function GET(
     headers: {
       'Content-Type': 'image/svg+xml; charset=utf-8',
       'Cache-Control':
-        'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
+        'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
       'X-Content-Type-Options': 'nosniff',
     },

@@ -18,7 +18,7 @@ const DRIVE_OUT_DIR = fs.existsSync(path.resolve(MONOREPO_ROOT, '../GEO MCP Engi
 const LOCAL_OUT_DIR = path.join(MONOREPO_ROOT, 'build');
 
 const PLUGIN_SLUG = 'verisource-ai-facts-geo-connector';
-const PLUGIN_VERSION = '1.0.1';
+const PLUGIN_VERSION = '1.0.2';
 
 function buildWpOrgCompliantPhp() {
   const base = buildWordPressConnectorPluginPhp({
@@ -33,7 +33,7 @@ function buildWpOrgReadmeTxt() {
 Contributors: kulinichnick
 Tags: json-ld, schema, webmcp, ai-search, geo
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: ${PLUGIN_VERSION}
 License: GPLv2 or later
@@ -64,7 +64,7 @@ If you optionally paste a Verisource AI Attribution Pixel UUID under \`Settings 
 
 == Installation ==
 
-1. Upload \`verisource-ai-facts-geo-connector-wp-v1.0.1.zip\` via \`Plugins -> Add New Plugin -> Upload Plugin\`.
+1. Upload \`verisource-ai-facts-geo-connector-wp-v1.0.2.zip\` via \`Plugins -> Add New Plugin -> Upload Plugin\`.
 2. Activate **Verisource AI Facts & GEO Connector** through the WordPress **Plugins** menu.
 3. Open \`Settings -> Verisource GEO\`, paste your 3-pillar \`JSON-LD\`, \`/agents.md\`, and \`/llms.txt\` payloads, verify \`3/3\` schema readiness in the inline notice, and click **Save AI Search Artifacts**.
 
@@ -79,6 +79,9 @@ Google ignores \`/llms.txt\`, and answer engines rely heavily on structured \`sc
 No. Validating and outputting \`JSON-LD\`, registering the local \`WebMCP\` tool, and serving \`/agents.md\` + \`/llms.txt\` work completely free and locally inside WordPress with zero external API calls.
 
 == Changelog ==
+
+= 1.0.2 =
+* Hardened virtual \`/llms.txt\` and \`/agents.md\` plain-text output with strict late escaping (\`esc_html()\` + \`wp_strip_all_tags()\`) and \`X-Content-Type-Options: nosniff\` headers, removing all \`phpcs:ignore\` directives.
 
 = 1.0.1 =
 * Added inline 3-pillar \`schema.org\` JSON-LD auditor (\`Entity\`, \`FAQPage\`, \`Offer\`) inside \`Settings -> Verisource GEO\`.

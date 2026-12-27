@@ -97,6 +97,25 @@ export async function POST(request: Request): Promise<NextResponse> {
   const appOrigin =
     process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://verisource.dev';
 
+  try {
+    if (access.supabase) {
+      await access.supabase.from('affiliate_partners').upsert(
+        {
+          partner_slug: resolvedSlug,
+          partner_name: partnerName,
+          partner_email: access.profile.email.toLowerCase(),
+          channel_url: channelUrl,
+          user_id: access.profile.id,
+          status: 'active',
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'partner_slug' }
+      );
+    }
+  } catch {
+    // Non-blocking until affiliate_partners SQL migration is applied
+  }
+
   const dispatched = await dispatchPartnerOnboardingEmail({
     partnerName,
     partnerEmail: access.profile.email,

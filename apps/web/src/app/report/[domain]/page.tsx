@@ -17,7 +17,7 @@ import {
 const BUILD_PRERENDER_REPORT_LIMIT = 150;
 
 export const dynamicParams = true;
-export const revalidate = 86400;
+export const revalidate = 604800;
 
 export function generateStaticParams(): Array<{ domain: string }> {
   return getPublishedDomainScorecards()

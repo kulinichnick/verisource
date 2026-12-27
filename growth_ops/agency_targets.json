@@ -2172,19 +2172,19 @@
       "contactName": "Mateusz Calik",
       "contactRole": "Founder & CEO",
       "linkedinSearchUrl": "https://www.linkedin.com/search/results/people/?keywords=Mateusz%20Calik%20Delante",
-      "publicContactChannel": "mateusz.calik@delante.co",
+      "publicContactChannel": "info@delante.co",
       "caseStudyClientDomain": "partnertele.com",
       "caseStudyClientName": "PartnerTele",
       "liveCaseStudyUrl": "https://delante.co/clients/partnertele-seo-case-study-italy/",
-      "status": "bounced",
+      "status": "warm_followup_sent",
       "auditedAt": "2026-11-30T22:02:16.062Z",
       "auditSlug": "partnertele-com-i5ph",
-      "emailSentAt": "2026-12-11T18:39:48.427Z",
+      "emailSentAt": "2026-12-23T02:34:01.000Z",
       "channelsSent": [
-        "email_gmail_zero_link"
+        "email_gmail_zero_link",
+        "email_gmail_warm_open_followup"
       ],
-      "bounceReason": "550 5.1.1 NoSuchUser",
-      "bouncedAt": "2026-12-11T18:43:41.315Z"
+      "previousBouncedEmail": "mateusz.calik@delante.co"
     },
     {
       "agencyName": "Builtvisible",

@@ -84,7 +84,13 @@ export async function GET(
         message: `No pre-published scorecard found for ${cleanHost}. Run a live 60-second scan at https://verisource.dev/?domain=${encodeURIComponent(cleanHost)}#scan`,
         liveScanUrl: `https://verisource.dev/?domain=${encodeURIComponent(cleanHost)}#scan`,
       },
-      { status: 404, headers: CORS_HEADERS }
+      {
+        status: 404,
+        headers: {
+          ...CORS_HEADERS,
+          'Cache-Control': 'public, max-age=300, s-maxage=3600',
+        },
+      }
     );
   }
 
@@ -101,7 +107,7 @@ export async function GET(
         'Content-Type': 'text/markdown; charset=utf-8',
         'Content-Disposition': `inline; filename="${cleanHost}-ai-readiness.md"`,
         'Cache-Control':
-          'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400',
+          'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
       },
     });
   }
@@ -120,7 +126,7 @@ export async function GET(
       headers: {
         ...CORS_HEADERS,
         'Cache-Control':
-          'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400',
+          'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
       },
     }
   );

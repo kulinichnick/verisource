@@ -15,6 +15,6 @@
 4. **Patient Zero Shipping Truth:** `aurearoasters.com` (`$22–$28`, `2+` bags free shipping) · `mosaicroasters.com` (`$50+` free US shipping, `$54.95` 3-Bag Flight, 25-mi Springfield delivery).
 
 ## Next 3 Immediate Priorities
-1. Review & click **Send** on the `6` fresh `10.0/10` 2-sentence warm agency Gmail drafts in `verisourcedev@gmail.com` (discarding the `10` older pre-Dec-11 duplicate drafts) + track Partner Marketplace review.
-2. Publish the `N = 550` empirical AI search readiness posts on `r/GEO_optimization`, `r/shopify`, LinkedIn, and `Show HN` to restart top-of-funnel organic signups.
-3. Dogfood VeriSource GEO audits across Anchor DataWorks, Mosaic, and Aurea domains for public case studies.
+1. **Upload WordPress.org `v1.0.2.zip` + Microsoft Edge Add-ons (`BUILT & VERIFIED 2026-12-26`):** Upload `build/verisource-ai-facts-geo-connector-wp-v1.0.2.zip` (`0` `phpcs:ignore`, late-escaped virtual `/llms.txt` & `/agents.md`, `76/76` unit tests green) at `https://wordpress.org/plugins/developers/add/` to complete Review `25Dec26/4.4`, and upload `build/verisource-chrome-mv3-v1.0.1.zip` to Edge Add-ons.
+2. **Close First 3–5 Paid Customers via `$149` / `$49` (`FOUNDING49`) Done-For-You Wedge (`2026-12-27 -> 2027-01-05`):** Deploy `M165` (`public.grader_scans` + `public.affiliate_partners` + 1-domain free `/dashboard` persistence + 7-day ISR / 24h edge CDN CPU guard), send 15 personal founder `$49` case-study messages, and submit 5 daily proof-attached Upwork / Shopify forum proposals using `$149` Stripe Payment Link (`https://buy.stripe.com/14A14m80n6KB7N5dpq5sA02`).
+3. **Post-Holiday Jan 5–8 Coordinated Wave:** Hold the `4` staged `0-link` boutique agency drafts (`Re:signal`, `eHouse Studio`, `Embryo`, `Propellernet`) in `verisourcedev@gmail.com` until `Mon 2027-01-05 8:30 AM`; launch `Show HN` `Tue 2027-01-06 8:30 AM ET`, `r/shopify` + `r/TechSEO` `Wed Jan 7`, and `11` newsletter Data-PR partner notes `Thu Jan 8`.

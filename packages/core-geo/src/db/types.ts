@@ -362,6 +362,81 @@ export type Database = {
         Update: Partial<McpApiKeyRow>;
         Relationships: [];
       };
+      grader_scans: {
+        Row: {
+          id: string;
+          hostname: string;
+          brand_name: string;
+          visibility_score: number;
+          detected_platform: string | null;
+          is_shopify: boolean;
+          llms_txt_status: string | null;
+          agents_md_status: string | null;
+          json_ld_pillars_passed: number;
+          waf_blocked: boolean;
+          scan_source: string;
+          user_id: string | null;
+          user_email: string | null;
+          referrer: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          hostname: string;
+          brand_name: string;
+          visibility_score: number;
+          detected_platform?: string | null;
+          is_shopify?: boolean;
+          llms_txt_status?: string | null;
+          agents_md_status?: string | null;
+          json_ld_pillars_passed?: number;
+          waf_blocked?: boolean;
+          scan_source?: string;
+          user_id?: string | null;
+          user_email?: string | null;
+          referrer?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<{
+          visibility_score: number;
+          detected_platform: string | null;
+          scan_source: string;
+        }>;
+        Relationships: [];
+      };
+      affiliate_partners: {
+        Row: {
+          id: string;
+          partner_slug: string;
+          partner_name: string;
+          partner_email: string;
+          channel_url: string;
+          user_id: string | null;
+          status: 'active' | 'paused' | 'revoked';
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          partner_slug: string;
+          partner_name: string;
+          partner_email: string;
+          channel_url: string;
+          user_id?: string | null;
+          status?: 'active' | 'paused' | 'revoked';
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<{
+          partner_name: string;
+          partner_email: string;
+          channel_url: string;
+          user_id: string | null;
+          status: 'active' | 'paused' | 'revoked';
+          updated_at: string;
+        }>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {

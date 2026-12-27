@@ -1,23 +1,136 @@
 import { NextResponse } from 'next/server';
 import {
+  AUREA_DOMAIN_ID,
   matchesPublicHostname,
   normalizePublicDomain,
   PATIENT_ZERO_DOMAINS,
   runDomainReadinessScan,
   type ReadinessScanSummary,
 } from '@verisource/core-geo';
-import { getGraderCacheMap, getGraderIpMap } from '../../../lib/data-store';
+import {
+  getGraderCacheMap,
+  getGraderIpMap,
+  getServiceSupabaseClient,
+  resolveAuthenticatedProfile,
+} from '../../../lib/data-store';
 
 export const maxDuration = 60;
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type',
 };
 
 export async function OPTIONS(): Promise<NextResponse> {
   return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
+}
+
+async function persistGraderScanTelemetry(
+  request: Request,
+  summary: ReadinessScanSummary,
+  rawSource?: string,
+  cached = false
+): Promise<void> {
+  try {
+    const supabase = getServiceSupabaseClient();
+    if (!supabase) return;
+
+    const auth = await resolveAuthenticatedProfile(request).catch(() => null);
+    const isPatientZero = PATIENT_ZERO_DOMAINS.some((d) =>
+      matchesPublicHostname(d.domain_url, summary.hostname)
+    );
+
+    const pillarsPassed = Array.isArray(
+      summary.jsonLdReadiness?.missingAiGraphPillars
+    )
+      ? Math.max(0, 3 - summary.jsonLdReadiness.missingAiGraphPillars.length)
+      : summary.jsonLdCount > 0
+        ? 1
+        : 0;
+
+    // 1. If an authenticated free-tier user scans a domain (e.g. inside /dashboard #vs-free-account-prescan),
+    // save or update their 1 preview domain in public.domains so it persists across sessions and upgrades.
+    if (auth && auth.profile.plan_tier === 'free' && !isPatientZero) {
+      const { data: existingDomains } = await supabase
+        .from('domains')
+        .select('id')
+        .eq('user_id', auth.profile.id)
+        .order('created_at', { ascending: true })
+        .limit(1);
+
+      const nowIso = new Date().toISOString();
+      const domainPayload = {
+        user_id: auth.profile.id,
+        domain_url: `https://${summary.hostname}`,
+        brand_name: summary.brandName,
+        is_shopify: summary.isShopify,
+        shopify_mcp_status: summary.shopifyMcpStatus,
+        agents_md_status: summary.agentsMdStatus,
+        llms_txt_status: summary.llmsTxtStatus,
+        robots_ai_bot_status: summary.robotsAiBotStatus,
+        visibility_score: summary.visibilityScore,
+        accuracy_score: summary.accuracyScore,
+        last_scanned_at: nowIso,
+      };
+
+      const existingId = existingDomains?.[0]?.id;
+      if (existingId) {
+        await supabase
+          .from('domains')
+          .update(domainPayload)
+          .eq('id', existingId);
+      } else {
+        await supabase.from('domains').insert(domainPayload);
+      }
+    }
+
+    // Skip logging repeat cached hits for anonymous visitors unless signed in
+    if (cached && !auth) return;
+    if (isPatientZero && !auth) return;
+
+    const scanSource =
+      typeof rawSource === 'string' && /^[a-z0-9_-]{2,32}$/i.test(rawSource)
+        ? rawSource
+        : auth
+          ? 'dashboard_prescan'
+          : 'web_grader';
+    const referer = (request.headers.get('referer') ?? '').slice(0, 240) || null;
+
+    const { error: scanInsertErr } = await supabase.from('grader_scans').insert({
+      hostname: summary.hostname,
+      brand_name: summary.brandName,
+      visibility_score: summary.visibilityScore,
+      detected_platform: summary.detectedPlatform ?? null,
+      is_shopify: summary.isShopify,
+      llms_txt_status: summary.llmsTxtStatus,
+      agents_md_status: summary.agentsMdStatus,
+      json_ld_pillars_passed: pillarsPassed,
+      waf_blocked: Boolean(summary.robotsAiBotStatus?.waf_blocked),
+      scan_source: scanSource,
+      user_id: auth?.profile.id ?? null,
+      user_email: auth?.profile.email ?? null,
+      referrer: referer,
+    });
+
+    // Zero-migration fallback: if grader_scans DDL has not been run yet in Supabase SQL Editor,
+    // record the scan event under internal fixture AUREA_DOMAIN_ID in ai_attribution_events so 0 leads are lost.
+    if (scanInsertErr) {
+      const tag = auth?.profile.email
+        ? `&user=${encodeURIComponent(auth.profile.email)}`
+        : '';
+      await supabase.from('ai_attribution_events').insert({
+        domain_id: AUREA_DOMAIN_ID,
+        event_type: 'ai_referral_visit',
+        source_engine: `grader:${scanSource}`,
+        landing_path: `/grader/${summary.hostname}?score=${summary.visibilityScore}&platform=${encodeURIComponent(
+          summary.detectedPlatform ?? 'unknown'
+        )}&pillars=${pillarsPassed}${tag}`.slice(0, 240),
+      });
+    }
+  } catch {
+    // Non-blocking telemetry guard: never fail a visitor's free scan on DB error
+  }
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -25,6 +138,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const body = (await request.json()) as {
       domain?: string;
       forceRefresh?: boolean;
+      source?: string;
     };
     if (!body.domain || typeof body.domain !== 'string') {
       return NextResponse.json(
@@ -41,9 +155,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     const cached = cacheMap.get(normalized.hostname);
 
     if (!body.forceRefresh && cached && cached.expiresAt > Date.now()) {
+      const cachedSummary = cached.data as ReadinessScanSummary;
+      await persistGraderScanTelemetry(request, cachedSummary, body.source, true);
       return NextResponse.json(
         {
-          ...(cached.data as ReadinessScanSummary),
+          ...cachedSummary,
           cached24h: true,
         },
         { headers: CORS_HEADERS }
@@ -72,7 +188,7 @@ export async function POST(request: Request): Promise<NextResponse> {
           {
             error: 'FREE_SCAN_LIMIT_REACHED',
             message:
-              'Daily unauthenticated scan limit reached. Activate a full domain audit + all 1-click fixes for $19 (credited toward any monthly plan within 7 days).',
+              'Daily unauthenticated scan limit reached. Activate a full domain audit + all 1-click fixes for $19 (credited toward any monthly plan within 14 days).',
           },
           { status: 429, headers: CORS_HEADERS }
         );
@@ -85,6 +201,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       expiresAt: Date.now() + 24 * 60 * 60 * 1000,
       data: summary,
     });
+
+    await persistGraderScanTelemetry(request, summary, body.source, false);
 
     console.info(
       JSON.stringify({

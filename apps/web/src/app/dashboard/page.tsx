@@ -72,10 +72,19 @@ export default async function DashboardPage({
       mcpApiKeys: [],
     };
   } else if (access.status === 'plan_activation_required') {
+    const { data: savedFreeDomains } = access.supabase
+      ? await access.supabase
+          .from('domains')
+          .select('*')
+          .eq('user_id', access.profile.id)
+          .order('created_at', { ascending: true })
+          .limit(1)
+      : { data: [] };
+
     initialData = {
       mode: 'plan_activation_required',
       profile: access.profile,
-      domains: [],
+      domains: savedFreeDomains ?? [],
       prompts: [],
       snapshots: [],
       fixes: [],

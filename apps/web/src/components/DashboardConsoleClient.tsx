@@ -307,6 +307,7 @@ export function DashboardConsoleClient(props: {
   const [gatePreviewDomain, setGatePreviewDomain] = useState<string>(
     () =>
       extractSafeHandoffHostname(props.initialDomainQuery) ??
+      extractSafeHandoffHostname(props.initialData.domains[0]?.domain_url) ??
       (props.initialData.mode === 'plan_activation_required'
         ? extractCorporateDomainFromEmail(props.initialData.profile.email)
         : null) ??
@@ -3200,6 +3201,7 @@ export function DashboardConsoleClient(props: {
   const gateDomainParam =
     extractSafeHandoffHostname(gatePreviewDomain) ??
     extractSafeHandoffHostname(props.initialDomainQuery) ??
+    extractSafeHandoffHostname(data.domains[0]?.domain_url) ??
     (data.mode === 'plan_activation_required'
       ? extractCorporateDomainFromEmail(data.profile.email)
       : null);
@@ -3223,10 +3225,19 @@ export function DashboardConsoleClient(props: {
     setGatePreviewLoading(true);
     setGatePreviewError(null);
     try {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (accessToken) {
+        headers.Authorization = `Bearer ${accessToken}`;
+      }
       const res = await fetch('/api/grader', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ domain: cleaned }),
+        headers,
+        body: JSON.stringify({
+          domain: cleaned,
+          source: 'dashboard_prescan',
+        }),
       });
       const json = (await res.json()) as ReadinessScanSummary & {
         error?: string;
@@ -3259,12 +3270,13 @@ export function DashboardConsoleClient(props: {
     if (gateAutoScannedRef.current) return;
     const autoTarget =
       extractSafeHandoffHostname(props.initialDomainQuery) ??
+      extractSafeHandoffHostname(data.domains[0]?.domain_url) ??
       extractCorporateDomainFromEmail(data.profile.email);
     if (!autoTarget) return;
     gateAutoScannedRef.current = true;
     void runGateDomainScan(autoTarget);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.mode, data.profile.email, props.initialDomainQuery]);
+  }, [data.mode, data.profile.email, data.domains, props.initialDomainQuery]);
 
   if (
     data.mode === 'unauthenticated_locked' ||
@@ -3278,7 +3290,7 @@ export function DashboardConsoleClient(props: {
     const gateEligibleFor19Credit = Boolean(
       data.profile.tripwire_paid_at &&
         Date.now() - Date.parse(data.profile.tripwire_paid_at) <=
-          7 * 86400 * 1000
+          14 * 86400 * 1000
     );
     return (
       <div

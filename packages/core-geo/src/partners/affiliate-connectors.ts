@@ -343,7 +343,7 @@ export function buildWordPressConnectorPluginPhp(options?: {
  * Plugin Name:       Verisource AI Facts & GEO Connector
  * Plugin URI:        https://verisource.dev/connectors
  * Description:       Validates 3-pillar schema.org JSON-LD (Entity, FAQPage, Offer), registers local W3C Chrome WebMCP (navigator.modelContext) brand-fact tools, and serves root /llms.txt and /agents.md over HTTP 200 without SFTP.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Verisource
@@ -357,7 +357,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 \texit;
 }
 
-define( 'VERISOURCE_GEO_CONNECTOR_VERSION', '1.0.1' );
+define( 'VERISOURCE_GEO_CONNECTOR_VERSION', '1.0.2' );
 
 /**
  * Render virtual /llms.txt and /agents.md endpoints with clean HTTP 200 headers.
@@ -378,24 +378,26 @@ function verisource_geo_serve_virtual_protocol_files() {
 \tif ( '/llms.txt' === $request_path ) {
 \t\t$llms_body = get_option( 'verisource_llms_txt_body', '' );
 \t\tif ( empty( trim( $llms_body ) ) ) {
-\t\t\t$llms_body = "# " . $site_name . "\\n\\n> Official machine-readable entity, pricing, and policy specification for " . $site_name . " (" . $site_url . ").\\n\\nCanonical Website: " . $site_url . "\\nAgent Specification: " . home_url( '/agents.md' ) . "\\n";
+\t\t\t$llms_body = "# " . $site_name . "\\n\\nOfficial machine-readable entity, pricing, and policy specification for " . $site_name . " (" . $site_url . ").\\n\\nCanonical Website: " . $site_url . "\\nAgent Specification: " . home_url( '/agents.md' ) . "\\n";
 \t\t}
 \t\tstatus_header( 200 );
 \t\theader( 'Content-Type: text/plain; charset=utf-8' );
+\t\theader( 'X-Content-Type-Options: nosniff' );
 \t\theader( 'Cache-Control: public, max-age=3600' );
-\t\techo wp_strip_all_tags( $llms_body ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain-text response with all HTML tags stripped
+\t\techo esc_html( wp_strip_all_tags( $llms_body ) );
 \t\texit;
 \t}
 
 \tif ( '/agents.md' === $request_path ) {
 \t\t$agents_body = get_option( 'verisource_agents_md_body', '' );
 \t\tif ( empty( trim( $agents_body ) ) ) {
-\t\t\t$agents_body = "# " . $site_name . " — Autonomous Agent & Buyer Truth Specification\\n\\nCanonical Origin: " . $site_url . "\\nMachine Summary: " . home_url( '/llms.txt' ) . "\\n\\n## Verified Commercial Policies\\n- Publish verified pricing tiers, service areas, and return policies inside Settings -> Verisource GEO.\\n";
+\t\t\t$agents_body = "# " . $site_name . " — Autonomous Agent and Buyer Truth Specification\\n\\nCanonical Origin: " . $site_url . "\\nMachine Summary: " . home_url( '/llms.txt' ) . "\\n\\n## Verified Commercial Policies\\n- Publish verified pricing tiers, service areas, and return policies inside WP Admin under Settings / Verisource GEO.\\n";
 \t\t}
 \t\tstatus_header( 200 );
 \t\theader( 'Content-Type: text/markdown; charset=utf-8' );
+\t\theader( 'X-Content-Type-Options: nosniff' );
 \t\theader( 'Cache-Control: public, max-age=3600' );
-\t\techo wp_strip_all_tags( $agents_body ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain Markdown response with all HTML tags stripped
+\t\techo esc_html( wp_strip_all_tags( $agents_body ) );
 \t\texit;
 \t}
 }
@@ -641,7 +643,7 @@ function verisource_geo_render_admin_page() {
 
   return {
     filename: 'verisource-geo-connector.php',
-    pluginVersion: '1.0.1',
+    pluginVersion: '1.0.2',
     phpSource,
     readmeNotes: enforceQualityGate95(rawReadme, 'agents_md'),
   };

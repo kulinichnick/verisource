@@ -207,7 +207,7 @@ export async function GET(
         'Content-Type': 'text/markdown; charset=utf-8',
         'Content-Disposition': `inline; filename="${resolved.slug}-ai-xray.md"`,
         'Cache-Control':
-          'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400',
+          'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
       },
     });
   }
@@ -247,7 +247,7 @@ export async function GET(
       headers: {
         ...CORS_HEADERS,
         'Cache-Control':
-          'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400',
+          'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
       },
     }
   );

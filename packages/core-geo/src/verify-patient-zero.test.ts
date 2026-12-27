@@ -5276,17 +5276,20 @@ test('M159 Trust, OTP Auth & WordPress v1.0.1 Review Hardening', () => {
   assert.ok(otpAlert.text.includes('482910'));
   assert.ok(otpAlert.html.includes('482910'));
 
-  // 4. WordPress v1.0.1 connector complies with JSON_HEX_TAG, wp_print_inline_script_tag, and wp_enqueue_scripts
+  // 4. WordPress v1.0.2 connector complies with JSON_HEX_TAG, wp_print_inline_script_tag, wp_enqueue_scripts, and zero phpcs:ignore
   const wp = buildWordPressConnectorPluginPhp({
     defaultBrandName: 'ACO Group',
     defaultHostname: 'aco.com',
   });
-  assert.equal(wp.pluginVersion, '1.0.1');
+  assert.equal(wp.pluginVersion, '1.0.2');
   assert.ok(wp.phpSource.includes('JSON_HEX_TAG'));
   assert.ok(wp.phpSource.includes('wp_print_inline_script_tag'));
   assert.ok(wp.phpSource.includes('wp_enqueue_scripts'));
   assert.ok(wp.phpSource.includes('wp_add_inline_script'));
   assert.ok(wp.phpSource.includes('navigator.modelContext'));
+  assert.ok(wp.phpSource.includes('esc_html( wp_strip_all_tags('));
+  assert.ok(!wp.phpSource.includes('phpcs:ignore'));
+  assert.ok(!wp.phpSource.includes('JSON_UNESCAPED_SLASHES'));
   assert.ok(!wp.phpSource.includes('echo \'<script'));
 });
 

@@ -8,6 +8,7 @@ import {
   checkDisposableOrBotEmail,
   isGibberishBotPartnerSubmission,
 } from '../../../../lib/signup-guard';
+import { getServiceSupabaseClient } from '../../../../lib/data-store';
 
 const ipWindowMap = new Map<string, { count: number; resetAt: number }>();
 const MAX_PARTNER_APPLICATIONS_PER_HOUR = 5;
@@ -180,6 +181,25 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const appOrigin =
     process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://verisource.dev';
+
+  try {
+    const supabase = getServiceSupabaseClient();
+    if (supabase) {
+      await supabase.from('affiliate_partners').upsert(
+        {
+          partner_slug: safeSlug,
+          partner_name: rawName,
+          partner_email: rawEmail.toLowerCase(),
+          channel_url: normalizedChannelUrl,
+          status: 'active',
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'partner_slug' }
+      );
+    }
+  } catch {
+    // Non-blocking until affiliate_partners SQL migration is applied
+  }
 
   const dispatched = await dispatchPartnerOnboardingEmail({
     partnerName: rawName,

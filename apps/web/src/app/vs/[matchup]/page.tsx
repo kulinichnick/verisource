@@ -16,7 +16,7 @@ import type { PublishedDomainScorecard } from '../../../lib/published-reports';
 const BUILD_PRERENDER_MATCHUP_LIMIT = 50;
 
 export const dynamicParams = true;
-export const revalidate = 86400;
+export const revalidate = 604800;
 
 export function generateStaticParams(): Array<{ matchup: string }> {
   return getPublishedMatchups()
