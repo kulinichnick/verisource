@@ -892,7 +892,7 @@ export function PublicGraderClient(): React.ReactElement {
                           className="vs-eyebrow"
                           style={{ color: 'var(--vs-ink)' }}
                         >
-                          RECOMMENDED FIX · COPY 1 PROMPT INTO YOUR OWN AI TOOL
+                          FIX &amp; MONITOR · CITED SOURCES + 35+ WEEKLY AI PROMPTS
                         </span>
                         <StatusBadge tone="pass">NO CODING NEEDED</StatusBadge>
                         <StatusBadge>
@@ -907,10 +907,10 @@ export function PublicGraderClient(): React.ReactElement {
                         }}
                       >
                         {plainDiagnosis && plainDiagnosis.issueCount > 0
-                          ? `Let your AI fix all ${plainDiagnosis.issueCount} issue${
+                          ? `See exact cited URLs, track 35+ weekly buyer prompts, and fix ${plainDiagnosis.issueCount} issue${
                               plainDiagnosis.issueCount === 1 ? '' : 's'
-                            } on ${result.hostname} automatically`
-                          : `Generate vs.-Competitor pages & track 35+ buyer prompts for ${result.hostname}`}
+                            } on ${result.hostname}`
+                          : `See exact cited URLs, generate vs.-Competitor pages & track 35+ buyer prompts for ${result.hostname}`}
                       </strong>
                       <div
                         style={{
@@ -931,6 +931,14 @@ export function PublicGraderClient(): React.ReactElement {
                         className="vs-btn"
                       >
                         Start 7-Day Free Trial ($0 Today · $99/mo Pro) →
+                      </a>
+                      <a
+                        href="https://buy.stripe.com/14A14m80n6KB7N5dpq5sA02"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="vs-btn vs-btn-secondary"
+                      >
+                        24h Done-For-You Fix ($149 · Code FOUNDING49 = $49) →
                       </a>
                       <a
                         href={`/api/checkout?plan=tripwire_19&cycle=one_time&domain=${encodeURIComponent(

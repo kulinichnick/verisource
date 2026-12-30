@@ -702,6 +702,14 @@ export default async function AgencyPitchReportPage({
                 Start 7-Day Free Trial ($0 Today) →
               </a>
               <a
+                href="https://buy.stripe.com/14A14m80n6KB7N5dpq5sA02"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="vs-btn vs-btn-secondary"
+              >
+                24h Done-For-You Fix ($149 · FOUNDING49 = $49) →
+              </a>
+              <a
                 href={`/api/checkout?plan=tripwire_19&cycle=one_time&domain=${encodeURIComponent(
                   report.prospect_domain
                 )}&slug=${encodeURIComponent(slug)}`}

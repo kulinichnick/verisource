@@ -1036,6 +1036,48 @@ export function PricingLadderSection(props: {
       )}
 
       {!isPaidAccount ? (
+        <div
+          className="vs-card"
+          style={{
+            marginTop: '18px',
+            padding: '18px 22px',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '14px',
+            background: 'var(--vs-surface)',
+            borderColor: 'var(--vs-border-strong)',
+          }}
+        >
+          <div style={{ maxWidth: '680px', minWidth: 0 }}>
+            <div className="vs-eyebrow" style={{ color: 'var(--vs-ink)', marginBottom: '4px' }}>
+              PREFER DONE-FOR-YOU? · 24-HOUR FOUNDER INSTALL
+            </div>
+            <div style={{ fontSize: '13.5px', color: 'var(--vs-ink-secondary)', lineHeight: 1.55 }}>
+              Skip DIY setup. I audit your AI crawler rules, install and
+              live-verify 3-pillar JSON-LD plus platform-native fact files
+              (Shopify <code className="vs-mono">templates/agents.md.liquid</code>,
+              WordPress, Webflow, or Next.js), and include 30 days of weekly
+              ChatGPT, Perplexity, and Gemini tracking—
+              <strong style={{ color: 'var(--vs-ink)' }}>$149 flat</strong> (
+              <strong style={{ color: 'var(--vs-ink)' }}>$49</strong> for the
+              first 5 founding case studies with code{' '}
+              <code className="vs-mono">FOUNDING49</code>).
+            </div>
+          </div>
+          <a
+            href="https://buy.stripe.com/14A14m80n6KB7N5dpq5sA02"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="vs-btn"
+          >
+            Book 24h Done-For-You Fix →
+          </a>
+        </div>
+      ) : null}
+
+      {!isPaidAccount ? (
         <PricingRoiCalculatorClient
           annual={annual}
           domainParam={domainParam}

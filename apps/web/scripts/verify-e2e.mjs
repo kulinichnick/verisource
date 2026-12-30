@@ -124,7 +124,19 @@ async function run() {
       body: JSON.stringify({ domain: 'http://169.254.169.254/latest/meta-data/' }),
     });
     assert.equal(ssrfRes.status, 400);
-    console.log('✔ [3/12] /api/grader verified on Aurea, Mosaic, and SSRF metadata defense');
+
+    const botGraderRes = await fetch(`${BASE}/api/grader`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+      },
+      body: JSON.stringify({ domain: 'stripe.com' }),
+    });
+    assert.equal(botGraderRes.status, 403);
+    const botGraderJson = await botGraderRes.json();
+    assert.equal(botGraderJson.error, 'AUTOMATED_CRAWLER_BLOCKED');
+    console.log('✔ [3/12] /api/grader verified on Aurea, Mosaic, SSRF metadata defense, and crawler guard');
 
     // 3. /api/pixel Origin spoofing & headerless curl rejection + valid conversion ingestion
     const noOriginPixel = await fetch(`${BASE}/api/pixel`, {

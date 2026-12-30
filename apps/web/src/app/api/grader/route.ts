@@ -22,6 +22,9 @@ const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Headers': 'Authorization, Content-Type',
 };
 
+const AUTOMATED_GRADER_CRAWLER_RE =
+  /\b(googlebot|bingbot|gptbot|oai-searchbot|perplexitybot|claudebot|anthropic-ai|google-extended|bytespider|amazonbot|meta-externalagent|ahrefsbot|semrushbot|mj12bot|dotbot|yandexbot|baiduspider|duckduckbot|applebot|slurp|petalbot|dataforseobot|scrapy|slackbot|linkedinbot|twitterbot|facebookexternalhit|discordbot|whatsapp)\b/i;
+
 export async function OPTIONS(): Promise<NextResponse> {
   return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
 }
@@ -141,6 +144,16 @@ async function persistGraderScanTelemetry(
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const rawUa = request.headers.get('user-agent') ?? '';
+  if (AUTOMATED_GRADER_CRAWLER_RE.test(rawUa)) {
+    return NextResponse.json(
+      {
+        error: 'AUTOMATED_CRAWLER_BLOCKED',
+        message: 'Automated crawlers cannot trigger live grader scans.',
+      },
+      { status: 403, headers: CORS_HEADERS }
+    );
+  }
   try {
     const body = (await request.json()) as {
       domain?: string;
