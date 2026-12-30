@@ -443,7 +443,7 @@ Instead of guessing from surveys, we ran live read-only HTTPS probes across 550 
 A few engineering choices under the hood:
 1. **Stateless Streamable HTTP MCP v2 on Cloudflare Workers (`https://mcp.verisource.dev/mcp`):** Built on `@modelcontextprotocol/server` v2 with RFC 7591 Dynamic Client Registration + PKCE `S256` OAuth 2.1 at `/oauth/mcp` (no deprecated `/sse`). The `scan_domain_ai_readiness` tool runs unauthenticated with 24h KV caching.
 2. **Strict SSRF & DNS-rebinding guards:** Blocks RFC1918, CGNAT, link-local metadata IPs, `.nip.io`/`.sslip.io` rebinding suffixes, and non-80/443 ports before any outbound fetch.
-3. **Zero-signup web & CLI workflow:** You can test any domain directly via `npx @verisource/cli scan example.com`, our free web validators at `https://verisource.dev/tools`, or the homepage scanner with no login.
+3. **Zero-signup web & CLI workflow:** You can test any domain directly via `npx @verisource/cli scan yourcompany.com`, our free web validators at `https://verisource.dev/tools`, or the homepage scanner with no login.
 
 Happy to dig into the crawler dataset, Shopify's `/agents.md` and `/api/ucp/mcp` behavior, or Cloudflare Worker MCP architecture — and if you drop a domain in the comments, I will run a live HTTP + JSON-LD diff on it right here.
 ```
